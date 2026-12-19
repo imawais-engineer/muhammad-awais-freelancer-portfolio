@@ -92,9 +92,9 @@ export const servicePages: ServiceSeo[] = [
         "Custom Model Context Protocol servers in Python and TypeScript that connect Claude, ChatGPT and Cursor to private databases and APIs through read-only, permission-scoped tools.",
     },
     caseStudies: [
-      "privacy-first-sql-mcp-analyst",
-      "autonomous-cicd-code-reviewer",
-      "hierarchical-support-swarm",
+      "multi-query-rag-supabase-openai",
+      "automated-business-kpi-analysis-growth-insights",
+      "ai-customer-support-triage",
     ],
   },
   {
@@ -112,9 +112,9 @@ export const servicePages: ServiceSeo[] = [
         "Stateful multi-agent AI systems built with LangGraph and Python: critic loops, structured outputs and human-in-the-loop approval gates for production use.",
     },
     caseStudies: [
-      "human-in-the-loop-proposal-swarm",
-      "hierarchical-support-swarm",
-      "brand-governed-content-critic",
+      "whatsapp-ai-assistant-google-docs",
+      "voice-ai-appointment-booking-elevenlabs-calcom",
+      "ai-email-labeling-agent-gmail",
     ],
   },
   {
@@ -152,9 +152,9 @@ export const servicePages: ServiceSeo[] = [
         "Full-stack AI web apps and internal tools in Next.js and React: streaming agent monitors, review portals and BI dashboards on top of automation back ends.",
     },
     caseStudies: [
-      "human-in-the-loop-proposal-swarm",
-      "privacy-first-sql-mcp-analyst",
-      "brand-governed-content-critic",
+      "automated-business-kpi-analysis-growth-insights",
+      "ai-review-management-system",
+      "client-intake-onboarding-automation",
     ],
   },
 ];
@@ -167,7 +167,6 @@ export const getServicePage = (path: string): ServiceSeo => {
 
 /** Fallback service per project category when a case study isn't listed on any service page. */
 const categoryService: Record<string, string> = {
-  "Agentic AI": "/services/agentic-systems",
   "Lead & CRM": "/services/lead-qualification-crm-automation",
 };
 
