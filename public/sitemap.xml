@@ -61,51 +61,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://imawais.engineer/projects/human-in-the-loop-proposal-swarm</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://imawais.engineer/og/projects/human-in-the-loop-proposal-swarm.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://imawais.engineer/projects/privacy-first-sql-mcp-analyst</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://imawais.engineer/og/projects/privacy-first-sql-mcp-analyst.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://imawais.engineer/projects/autonomous-cicd-code-reviewer</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://imawais.engineer/og/projects/autonomous-cicd-code-reviewer.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://imawais.engineer/projects/hierarchical-support-swarm</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://imawais.engineer/og/projects/hierarchical-support-swarm.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://imawais.engineer/projects/brand-governed-content-critic</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <image:image>
-      <image:loc>https://imawais.engineer/og/projects/brand-governed-content-critic.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
     <loc>https://imawais.engineer/projects/linkedin-job-search-automation-openai-telegram</loc>
     <lastmod>2026-10-13</lastmod>
     <changefreq>monthly</changefreq>
