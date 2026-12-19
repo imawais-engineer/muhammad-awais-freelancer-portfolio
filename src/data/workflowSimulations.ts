@@ -83,15 +83,15 @@ const reelsOutliers: WorkflowSimulation = {
   summary: "Compare recent Reels with each account baseline and alert only on true outliers.",
   completion: "Outlier alerted and its Reel ID stored for deduplication.",
   nodes: [
-    { id: "schedule", label: "Run schedule", type: "trigger", detail: "Starts the monitoring cycle", result: "Cycle started", position: { x: 12, y: 206 } },
-    { id: "accounts", label: "Sheets account list", type: "action", detail: "Loads handles and categories", result: "Accounts loaded", position: { x: 170, y: 206 } },
-    { id: "loop", label: "Loop + rate delay", type: "logic", detail: "Processes accounts safely", result: "Request released", position: { x: 328, y: 206 } },
-    { id: "social-api", label: "SocialCrawl API", type: "action", detail: "Gets the latest 12 Reels", result: "Reels fetched", position: { x: 486, y: 206 } },
-    { id: "outlier-code", label: "Median + outlier code", type: "logic", detail: "Calculates views ÷ median", result: "Score calculated", position: { x: 644, y: 206 } },
-    { id: "threshold", label: "IF score ≥ 3×", type: "logic", detail: "Routes outliers only", result: "Outlier confirmed", position: { x: 802, y: 206 } },
-    { id: "telegram", label: "Telegram alert", type: "output", detail: "Sends the outlier evidence", result: "Alert delivered", position: { x: 980, y: 58 } },
-    { id: "reel-log", label: "Durable Reel-ID log", type: "storage", detail: "Prevents repeat alerts", result: "Reel ID stored", position: { x: 980, y: 206 } },
-    { id: "no-alert", label: "Complete quietly", type: "output", detail: "Closes non-outlier items", result: "No alert needed", position: { x: 980, y: 354 } },
+    { id: "schedule", label: "Run schedule", type: "trigger", detail: "Starts the monitoring cycle", result: "Cycle started", position: { x: 8, y: 80 } },
+    { id: "accounts", label: "Sheets account list", type: "action", detail: "Loads handles and categories", result: "Accounts loaded", position: { x: 150, y: 250 } },
+    { id: "loop", label: "Loop + rate delay", type: "logic", detail: "Processes accounts safely", result: "Request released", position: { x: 292, y: 80 } },
+    { id: "social-api", label: "SocialCrawl API", type: "action", detail: "Gets the latest 12 Reels", result: "Reels fetched", position: { x: 434, y: 250 } },
+    { id: "outlier-code", label: "Median + outlier code", type: "logic", detail: "Calculates views ÷ median", result: "Score calculated", position: { x: 576, y: 80 } },
+    { id: "threshold", label: "IF score ≥ 3×", type: "logic", detail: "Routes outliers only", result: "Outlier confirmed", position: { x: 718, y: 250 } },
+    { id: "telegram", label: "Telegram alert", type: "output", detail: "Sends the outlier evidence", result: "Alert delivered", position: { x: 860, y: 70 } },
+    { id: "reel-log", label: "Durable Reel-ID log", type: "storage", detail: "Prevents repeat alerts", result: "Reel ID stored", position: { x: 1002, y: 220 } },
+    { id: "no-alert", label: "Complete quietly", type: "output", detail: "Closes non-outlier items", result: "No alert needed", position: { x: 860, y: 400 } },
   ],
   edges: [
     { id: "schedule-accounts", source: "schedule", target: "accounts" },
@@ -159,14 +159,14 @@ const leadQualification: WorkflowSimulation = {
   summary: "Validate every inquiry, score its fit, and route qualified leads while preserving every record.",
   completion: "Qualified lead assigned to sales and persisted in the CRM.",
   nodes: [
-    { id: "webhook", label: "Form + webhook", type: "trigger", detail: "Receives a new inquiry", result: "Lead received", position: { x: 20, y: 206 } },
-    { id: "validate", label: "Validate lead", type: "logic", detail: "Checks required fields", result: "Lead validated", position: { x: 204, y: 206 } },
-    { id: "score", label: "AI enrich + score", type: "ai", detail: "Adds context and fit score", result: "Score: 87", position: { x: 388, y: 206 } },
-    { id: "threshold", label: "IF score ≥ 80", type: "logic", detail: "Splits sales-ready leads", result: "Qualified route", position: { x: 572, y: 206 } },
-    { id: "sales-alert", label: "Sales alert", type: "output", detail: "Sends lead context instantly", result: "Sales notified", position: { x: 756, y: 70 } },
-    { id: "crm-assign", label: "CRM assignment", type: "action", detail: "Assigns owner and stage", result: "Owner assigned", position: { x: 948, y: 70 } },
-    { id: "nurture", label: "Nurture + status", type: "output", detail: "Sets follow-up sequence", result: "Nurture queued", position: { x: 756, y: 342 } },
-    { id: "persist", label: "Airtable / CRM record", type: "storage", detail: "Persists every lead path", result: "Lead persisted", position: { x: 948, y: 260 } },
+    { id: "webhook", label: "Form + webhook", type: "trigger", detail: "Receives a new inquiry", result: "Lead received", position: { x: 16, y: 206 } },
+    { id: "validate", label: "Validate lead", type: "logic", detail: "Checks required fields", result: "Lead validated", position: { x: 180, y: 206 } },
+    { id: "score", label: "AI enrich + score", type: "ai", detail: "Adds context and fit score", result: "Score: 87", position: { x: 344, y: 206 } },
+    { id: "threshold", label: "IF score ≥ 80", type: "logic", detail: "Splits sales-ready leads", result: "Qualified route", position: { x: 508, y: 206 } },
+    { id: "sales-alert", label: "Sales alert", type: "output", detail: "Sends lead context instantly", result: "Sales notified", position: { x: 672, y: 70 } },
+    { id: "crm-assign", label: "CRM assignment", type: "action", detail: "Assigns owner and stage", result: "Owner assigned", position: { x: 836, y: 70 } },
+    { id: "nurture", label: "Nurture + status", type: "output", detail: "Sets follow-up sequence", result: "Nurture queued", position: { x: 672, y: 342 } },
+    { id: "persist", label: "Airtable / CRM record", type: "storage", detail: "Persists every lead path", result: "Lead persisted", position: { x: 1000, y: 260 } },
   ],
   edges: [
     { id: "webhook-validate", source: "webhook", target: "validate" },
@@ -230,6 +230,47 @@ const emailClassification: WorkflowSimulation = {
     { nodeIds: ["slack", "ack"], edgeIds: ["business-slack", "business-ack"], status: "Notifying the team and preparing acknowledgement" },
   ],
 };
+
+export function getTopologicalLevels(nodes: WorkflowNode[], edges: WorkflowEdge[]) {
+  const nodeById = new Map(nodes.map((node) => [node.id, node]));
+  const indegree = new Map(nodes.map((node) => [node.id, 0]));
+  const outgoing = new Map(nodes.map((node) => [node.id, [] as string[]]));
+  const ranks = new Map(nodes.map((node) => [node.id, 0]));
+
+  for (const edge of edges) {
+    if (!nodeById.has(edge.source) || !nodeById.has(edge.target)) {
+      throw new Error(`Workflow edge ${edge.id} references an unknown node.`);
+    }
+    indegree.set(edge.target, indegree.get(edge.target)! + 1);
+    outgoing.get(edge.source)!.push(edge.target);
+  }
+
+  const queue = nodes.filter((node) => indegree.get(node.id) === 0).map((node) => node.id);
+  let processed = 0;
+
+  for (let queueIndex = 0; queueIndex < queue.length; queueIndex += 1) {
+    const sourceId = queue[queueIndex];
+    processed += 1;
+
+    for (const targetId of outgoing.get(sourceId)!) {
+      ranks.set(targetId, Math.max(ranks.get(targetId)!, ranks.get(sourceId)! + 1));
+      const remainingParents = indegree.get(targetId)! - 1;
+      indegree.set(targetId, remainingParents);
+      if (remainingParents === 0) queue.push(targetId);
+    }
+  }
+
+  if (processed !== nodes.length) {
+    throw new Error("Workflow graph must be acyclic to calculate mobile levels.");
+  }
+
+  const levels: WorkflowNode[][] = [];
+  for (const node of nodes) {
+    const rank = ranks.get(node.id)!;
+    (levels[rank] ??= []).push(node);
+  }
+  return levels;
+}
 
 export const workflowSimulations: WorkflowSimulation[] = [
   slackReporting,

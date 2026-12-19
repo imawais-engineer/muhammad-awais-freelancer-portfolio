@@ -71,12 +71,28 @@ test("homepage workflow simulator supports carousel and simulation interactions"
   const indicators = simulator.locator('[aria-label^="Show workflow "]');
   await expect(indicators).toHaveCount(5);
 
+  const levelOf = async (nodeId: string) =>
+    Number(
+      await simulator
+        .locator(`[data-testid="workflow-mobile-graph"] [data-mobile-node-id="${nodeId}"]`)
+        .getAttribute("data-mobile-node-level"),
+    );
+
+  await simulator
+    .getByRole("button", { name: "Show workflow 2: Instagram Reels outlier detection" })
+    .click();
+  expect(await levelOf("telegram")).toBeLessThan(await levelOf("reel-log"));
+  expect(await levelOf("telegram")).toBe(await levelOf("no-alert"));
+
   await simulator.getByRole("button", { name: "Show workflow 3: AI customer-support triage" }).click();
   await expect(simulator.getByRole("heading", { level: 2 })).toHaveText("AI customer-support triage");
 
   await simulator.focus();
   await page.keyboard.press("ArrowRight");
   await expect(simulator.getByRole("heading", { level: 2 })).toHaveText("AI lead qualification and CRM routing");
+  expect(await levelOf("sales-alert")).toBeLessThan(await levelOf("crm-assign"));
+  expect(await levelOf("crm-assign")).toBeLessThan(await levelOf("persist"));
+  expect(await levelOf("sales-alert")).toBe(await levelOf("nurture"));
 
   await simulator.dispatchEvent("pointerdown", { pointerId: 1, clientX: 330, clientY: 420 });
   await simulator.dispatchEvent("pointerup", { pointerId: 1, clientX: 110, clientY: 426 });
@@ -89,6 +105,69 @@ test("homepage workflow simulator supports carousel and simulation interactions"
   await runButton.click();
   await expect(simulator.getByRole("button", { name: "Simulation running" })).toBeDisabled();
   await expect(simulator.getByRole("status")).toContainText("Simulation complete", { timeout: 6_000 });
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("desktop workflow graphs keep every card visible and every edge rendered", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const consoleErrors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+
+  await page.goto("/", { waitUntil: "networkidle" });
+  const simulator = page.getByRole("region", { name: "Interactive n8n Workflow Simulator" });
+
+  for (let workflowIndex = 0; workflowIndex < 5; workflowIndex += 1) {
+    if (workflowIndex > 0) {
+      await simulator.locator('[aria-label^="Show workflow "]').nth(workflowIndex).click();
+    }
+
+    const graph = simulator.getByTestId("workflow-desktop-graph");
+    await expect(graph).toBeVisible();
+    const geometry = await graph.evaluate((element) => {
+      const graphRect = element.getBoundingClientRect();
+      const nodes = [...element.querySelectorAll<HTMLElement>("[data-node-id]")].map((node) => ({
+        id: node.dataset.nodeId!,
+        rect: node.getBoundingClientRect().toJSON(),
+      }));
+      const paths = [...element.querySelectorAll<SVGPathElement>("[data-edge-id] > path")].map(
+        (path) => path.getAttribute("d"),
+      );
+      return { graphRect: graphRect.toJSON(), nodes, paths };
+    });
+
+    expect(geometry.nodes.length).toBeGreaterThan(0);
+    expect(geometry.paths.length).toBeGreaterThan(0);
+    expect(geometry.paths.every((path) => Boolean(path?.startsWith("M ")))).toBe(true);
+
+    for (const node of geometry.nodes) {
+      expect(node.rect.left, `${node.id} clipped left`).toBeGreaterThanOrEqual(
+        geometry.graphRect.left - 1,
+      );
+      expect(node.rect.top, `${node.id} clipped top`).toBeGreaterThanOrEqual(geometry.graphRect.top - 1);
+      expect(node.rect.right, `${node.id} clipped right`).toBeLessThanOrEqual(
+        geometry.graphRect.right + 1,
+      );
+      expect(node.rect.bottom, `${node.id} clipped bottom`).toBeLessThanOrEqual(
+        geometry.graphRect.bottom + 1,
+      );
+    }
+
+    for (let firstIndex = 0; firstIndex < geometry.nodes.length; firstIndex += 1) {
+      const first = geometry.nodes[firstIndex];
+      for (const second of geometry.nodes.slice(firstIndex + 1)) {
+        const overlaps =
+          first.rect.left < second.rect.right - 0.5 &&
+          first.rect.right > second.rect.left + 0.5 &&
+          first.rect.top < second.rect.bottom - 0.5 &&
+          first.rect.bottom > second.rect.top + 0.5;
+        expect(overlaps, `${first.id} overlaps ${second.id}`).toBe(false);
+      }
+    }
+  }
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   expect(consoleErrors).toEqual([]);

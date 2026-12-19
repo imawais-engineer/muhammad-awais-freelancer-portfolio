@@ -16,6 +16,7 @@ import {
 
 import {
   WORKFLOW_CANVAS,
+  getTopologicalLevels,
   workflowSimulations,
   type WorkflowEdge,
   type WorkflowNode,
@@ -92,10 +93,12 @@ function WorkflowNodeCard({
   node,
   state,
   compact = false,
+  animate = true,
 }: {
   node: WorkflowNode;
   state: "idle" | "current" | "complete";
   compact?: boolean;
+  animate?: boolean;
 }) {
   const presentation = nodePresentation[node.type];
   const Icon = presentation.icon;
@@ -106,7 +109,7 @@ function WorkflowNodeCard({
       data-node-state={state}
       className={`rounded-lg border bg-[#11141d]/95 shadow-lg transition-[border-color,background-color,box-shadow,transform] duration-300 ${
         state === "current"
-          ? "border-emerald-400/80 bg-emerald-950/35 shadow-[0_0_20px_rgba(16,185,129,0.24)] motion-safe:animate-pulse"
+          ? `border-emerald-400/80 bg-emerald-950/35 shadow-[0_0_20px_rgba(16,185,129,0.24)] ${animate ? "motion-safe:animate-pulse" : ""}`
           : state === "complete"
             ? "border-emerald-500/45 bg-emerald-950/15"
             : "border-white/10"
@@ -153,11 +156,13 @@ function DesktopGraph({
   edges,
   nodeState,
   edgeState,
+  animate,
 }: {
   nodes: WorkflowNode[];
   edges: WorkflowEdge[];
   nodeState: (id: string) => "idle" | "current" | "complete";
   edgeState: (id: string) => "idle" | "current" | "complete";
+  animate: boolean;
 }) {
   const nodeMap = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
 
@@ -206,7 +211,7 @@ function DesktopGraph({
                 strokeWidth={active ? 2.6 : 1.7}
                 strokeDasharray={state === "current" ? "7 5" : undefined}
                 markerEnd={`url(#workflow-arrow-${active ? "active" : "idle"})`}
-                className={state === "current" ? "motion-safe:animate-pulse" : undefined}
+                className={state === "current" && animate ? "motion-safe:animate-pulse" : undefined}
               />
               {edge.label && (
                 <text
@@ -238,7 +243,7 @@ function DesktopGraph({
             height: `${(WORKFLOW_CANVAS.nodeHeight / WORKFLOW_CANVAS.height) * 100}%`,
           }}
         >
-          <WorkflowNodeCard node={node} state={nodeState(node.id)} />
+          <WorkflowNodeCard node={node} state={nodeState(node.id)} animate={animate} />
         </div>
       ))}
     </div>
@@ -249,22 +254,14 @@ function MobileGraph({
   nodes,
   edges,
   nodeState,
+  animate,
 }: {
   nodes: WorkflowNode[];
   edges: WorkflowEdge[];
   nodeState: (id: string) => "idle" | "current" | "complete";
+  animate: boolean;
 }) {
-  const levels = useMemo(() => {
-    const grouped = new Map<number, WorkflowNode[]>();
-    [...nodes]
-      .sort((a, b) => a.position.x - b.position.x || a.position.y - b.position.y)
-      .forEach((node) => {
-        const level = grouped.get(node.position.x) ?? [];
-        level.push(node);
-        grouped.set(node.position.x, level);
-      });
-    return [...grouped.values()];
-  }, [nodes]);
+  const levels = useMemo(() => getTopologicalLevels(nodes, edges), [nodes, edges]);
 
   return (
     <div
@@ -273,7 +270,12 @@ function MobileGraph({
     >
       <div className="space-y-3">
         {levels.map((level, levelIndex) => (
-          <div key={`${level[0].position.x}-${levelIndex}`} className="relative">
+          <div
+            key={`mobile-level-${levelIndex}`}
+            className="relative"
+            data-mobile-level={levelIndex}
+            data-level-node-ids={level.map((node) => node.id).join(",")}
+          >
             {levelIndex > 0 && (
               <div className="mx-auto mb-2 h-4 w-px bg-slate-600" aria-hidden="true" />
             )}
@@ -287,7 +289,7 @@ function MobileGraph({
                   .filter((edge) => edge.target === node.id && edge.label)
                   .map((edge) => edge.label);
                 return (
-                  <div key={node.id}>
+                  <div key={node.id} data-mobile-node-id={node.id} data-mobile-node-level={levelIndex}>
                     {incomingLabels.length > 0 && (
                       <div className="mb-1.5 flex flex-wrap gap-1.5" aria-label="Incoming branch">
                         {incomingLabels.map((label, labelIndex) => (
@@ -300,7 +302,12 @@ function MobileGraph({
                         ))}
                       </div>
                     )}
-                    <WorkflowNodeCard node={node} state={nodeState(node.id)} compact />
+                    <WorkflowNodeCard
+                      node={node}
+                      state={nodeState(node.id)}
+                      compact
+                      animate={animate}
+                    />
                   </div>
                 );
               })}
@@ -369,6 +376,13 @@ export default function N8nSimulator() {
     setRunState("running");
     setActiveWave(0);
     setStatus(workflow.execution[0].status);
+
+    if (reduceMotion) {
+      setActiveWave(workflow.execution.length);
+      setRunState("complete");
+      setStatus(`Simulation complete: ${workflow.completion}`);
+      return;
+    }
 
     workflow.execution.slice(1).forEach((wave, index) => {
       const timer = window.setTimeout(() => {
@@ -567,8 +581,14 @@ export default function N8nSimulator() {
             edges={workflow.edges}
             nodeState={nodeState}
             edgeState={edgeState}
+            animate={!reduceMotion}
           />
-          <MobileGraph nodes={workflow.nodes} edges={workflow.edges} nodeState={nodeState} />
+          <MobileGraph
+            nodes={workflow.nodes}
+            edges={workflow.edges}
+            nodeState={nodeState}
+            animate={!reduceMotion}
+          />
         </div>
       </div>
 

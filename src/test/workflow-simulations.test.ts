@@ -1,4 +1,8 @@
-import { workflowSimulations } from "@/data/workflowSimulations";
+import {
+  WORKFLOW_CANVAS,
+  getTopologicalLevels,
+  workflowSimulations,
+} from "@/data/workflowSimulations";
 
 describe("workflow simulation graphs", () => {
   it("defines exactly five scenarios with unique IDs", () => {
@@ -48,6 +52,61 @@ describe("workflow simulation graphs", () => {
 
     expect(roots.length).toBeGreaterThan(0);
     expect(visited.size).toBe(workflow.nodes.length);
+  });
+
+  it.each(workflowSimulations)("ranks every $id dependency after its parent", (workflow) => {
+    const levels = getTopologicalLevels(workflow.nodes, workflow.edges);
+    const rankById = new Map(
+      levels.flatMap((level, rank) => level.map((node) => [node.id, rank] as const)),
+    );
+
+    for (const edge of workflow.edges) {
+      expect(rankById.get(edge.target), edge.id).toBeGreaterThan(rankById.get(edge.source)!);
+    }
+  });
+
+  it("rejects cycles instead of producing invalid mobile ranks", () => {
+    const nodes = workflowSimulations[0].nodes.slice(0, 2);
+    expect(() =>
+      getTopologicalLevels(nodes, [
+        { id: "forward", source: nodes[0].id, target: nodes[1].id },
+        { id: "back", source: nodes[1].id, target: nodes[0].id },
+      ]),
+    ).toThrow("must be acyclic");
+  });
+
+  it.each(workflowSimulations)("keeps $id desktop nodes in bounds without overlap", (workflow) => {
+    for (const node of workflow.nodes) {
+      expect(node.position.x, `${node.id} left`).toBeGreaterThanOrEqual(0);
+      expect(node.position.y, `${node.id} top`).toBeGreaterThanOrEqual(0);
+      expect(node.position.x + WORKFLOW_CANVAS.nodeWidth, `${node.id} right`).toBeLessThanOrEqual(
+        WORKFLOW_CANVAS.width,
+      );
+      expect(node.position.y + WORKFLOW_CANVAS.nodeHeight, `${node.id} bottom`).toBeLessThanOrEqual(
+        WORKFLOW_CANVAS.height,
+      );
+    }
+
+    for (let firstIndex = 0; firstIndex < workflow.nodes.length; firstIndex += 1) {
+      const first = workflow.nodes[firstIndex];
+      for (const second of workflow.nodes.slice(firstIndex + 1)) {
+        const separated =
+          first.position.x + WORKFLOW_CANVAS.nodeWidth <= second.position.x ||
+          second.position.x + WORKFLOW_CANVAS.nodeWidth <= first.position.x ||
+          first.position.y + WORKFLOW_CANVAS.nodeHeight <= second.position.y ||
+          second.position.y + WORKFLOW_CANVAS.nodeHeight <= first.position.y;
+        expect(separated, `${first.id} overlaps ${second.id}`).toBe(true);
+      }
+    }
+  });
+
+  it.each(workflowSimulations)("moves every $id desktop edge left-to-right", (workflow) => {
+    const nodeById = new Map(workflow.nodes.map((node) => [node.id, node]));
+    for (const edge of workflow.edges) {
+      expect(nodeById.get(edge.target)!.position.x, edge.id).toBeGreaterThan(
+        nodeById.get(edge.source)!.position.x,
+      );
+    }
   });
 
   it.each(workflowSimulations)("gives $id a branch and an output", (workflow) => {

@@ -30,6 +30,26 @@ const click = (element: HTMLElement) => {
 
 const currentSlideName = () => container.querySelector("h2")?.textContent;
 
+const mockReducedMotion = () => {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: query === "(prefers-reduced-motion: reduce)",
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+};
+
+const mobileLevelOf = (nodeId: string) =>
+  Number(
+    container
+      .querySelector(`[data-testid="workflow-mobile-graph"] [data-mobile-node-id="${nodeId}"]`)
+      ?.getAttribute("data-mobile-node-level"),
+  );
+
 describe("N8nSimulator", () => {
   afterEach(() => {
     act(() => {
@@ -116,17 +136,45 @@ describe("N8nSimulator", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it("renders dependency ranks sequentially while keeping independent outputs parallel", () => {
+    renderSimulator();
+
+    expect(mobileLevelOf("slack")).toBe(mobileLevelOf("sheets"));
+
+    click(byLabel("Show workflow 2: Instagram Reels outlier detection"));
+    expect(mobileLevelOf("telegram")).toBeLessThan(mobileLevelOf("reel-log"));
+    expect(mobileLevelOf("telegram")).toBe(mobileLevelOf("no-alert"));
+
+    click(byLabel("Show workflow 3: AI customer-support triage"));
+    expect(mobileLevelOf("slack")).toBe(mobileLevelOf("sheets"));
+    expect(mobileLevelOf("sheets")).toBe(mobileLevelOf("ack"));
+
+    click(byLabel("Show workflow 4: AI lead qualification and CRM routing"));
+    expect(mobileLevelOf("sales-alert")).toBeLessThan(mobileLevelOf("crm-assign"));
+    expect(mobileLevelOf("crm-assign")).toBeLessThan(mobileLevelOf("persist"));
+    expect(mobileLevelOf("sales-alert")).toBe(mobileLevelOf("nurture"));
+  });
+
+  it("completes reduced-motion runs immediately without timers or animation", () => {
+    vi.useFakeTimers();
+    mockReducedMotion();
+    renderSimulator();
+
+    click(buttonWithText("Run simulation"));
+
+    expect(container.querySelector('[role="status"]')).toHaveTextContent("Simulation complete:");
+    expect(container.querySelectorAll('[data-node-state="complete"]')).toHaveLength(12);
+    expect(buttonWithText("Run simulation")).toBeEnabled();
+    expect(vi.getTimerCount()).toBe(0);
+    expect(container.querySelector('[class*="animate-pulse"], [class*="animate-spin"]')).toBeNull();
+
+    click(buttonWithText("Run simulation"));
+    expect(buttonWithText("Run simulation")).toBeEnabled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("disables slide animation when reduced motion is requested", () => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query === "(prefers-reduced-motion: reduce)",
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
+    mockReducedMotion();
     renderSimulator();
 
     expect(byLabel("Interactive n8n Workflow Simulator")).toHaveAttribute("data-reduced-motion", "true");
