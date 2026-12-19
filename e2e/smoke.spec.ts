@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// These checks cover generated files through the local static server. Vercel
+// clean URLs and redirects require validation on a preview deployment.
+
 const routes = [
   "/",
   "/projects",
@@ -11,7 +14,7 @@ const routes = [
 ];
 
 for (const path of routes) {
-  test(`${path} renders without browser or first-party request errors`, async ({ page, baseURL }) => {
+  test(`${path} renders through the local static server without browser or first-party request errors`, async ({ page, baseURL }) => {
     const consoleErrors: string[] = [];
     const failedRequests: string[] = [];
     page.on("console", (message) => {
@@ -23,6 +26,7 @@ for (const path of routes) {
 
     const response = await page.goto(path, { waitUntil: "networkidle" });
     expect(response?.status()).toBe(200);
+    expect(response?.headers()["content-security-policy"]).toContain("script-src 'self'");
     await expect(page.locator("h1").first()).toBeVisible();
     expect(await page.locator("h1").count()).toBe(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
@@ -55,7 +59,7 @@ test("homepage mobile hero leads with the value proposition and primary CTA", as
   expect(primaryCta!.height).toBeGreaterThanOrEqual(44);
 });
 
-test("unknown paths return the branded noindex 404", async ({ page }) => {
+test("local static server returns the branded noindex 404 for unknown paths", async ({ page }) => {
   const response = await page.goto("/definitely-not-a-route", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1, name: "Not Found" })).toBeVisible();

@@ -1,9 +1,20 @@
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 
 const dist = resolve(process.cwd(), "dist");
 const port = Number(process.env.PORT ?? 4173);
+
+// This local server models static-file status behavior and the global security
+// headers used by browser tests. It intentionally does not emulate Vercel's
+// clean-URL or redirect router; vercel.json is validated separately in Vitest.
+const vercelConfig = JSON.parse(readFileSync(join(process.cwd(), "vercel.json"), "utf8")) as {
+  headers?: Array<{ source: string; headers: Array<{ key: string; value: string }> }>;
+};
+const securityHeaders = Object.fromEntries(
+  (vercelConfig.headers?.find(({ source }) => source === "/(.*)")?.headers ?? []).map(({ key, value }) => [key, value]),
+);
+
 const mime: Record<string, string> = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -34,7 +45,10 @@ const server = createServer((request, response) => {
   const file = safeFile(pathname);
   const status = file ? 200 : 404;
   const target = file ?? join(dist, "404.html");
-  response.writeHead(status, { "Content-Type": mime[extname(target)] ?? "application/octet-stream" });
+  response.writeHead(status, {
+    "Content-Type": mime[extname(target)] ?? "application/octet-stream",
+    ...securityHeaders,
+  });
   if (request.method === "HEAD") response.end();
   else createReadStream(target).pipe(response);
 });
