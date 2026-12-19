@@ -30,6 +30,6 @@ describe("portfolio project catalog", () => {
   });
 
   it("derives the public catalog total from the project records", () => {
-    expect(proofStats.find((stat) => stat.label === "Portfolio projects documented")?.value).toBe(String(projects.length));
+    expect(proofStats.find((stat) => stat.label === "Documented systems")?.value).toBe(String(projects.length));
   });
 });

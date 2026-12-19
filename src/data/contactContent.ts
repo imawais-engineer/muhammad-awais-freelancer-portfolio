@@ -50,7 +50,7 @@ export const typicalProjects: { label: string; href: string }[] = [
 export const contactFaqs = [
   {
     q: "How quickly will I hear back?",
-    a: "Within 24 hours. Send the process you want automated and you get a scoped automation proposal with an approach and a fixed quote.",
+    a: "I usually send an initial response within four hours. After reviewing your process, I can outline the likely approach, scope, and next steps.",
   },
   {
     q: "How much does an automation project cost?",

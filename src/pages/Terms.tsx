@@ -7,6 +7,7 @@ import Seo from "@/components/Seo";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
+import { site } from "@/data/site";
 
 const LAST_UPDATED = "11 August 2026";
 
@@ -313,8 +314,8 @@ const sections: Section[] = [
 
 const contactLinks = [
   { icon: Globe, label: "Website", value: "imawais.engineer", url: "https://imawais.engineer/" },
-  { icon: Linkedin, label: "LinkedIn", value: "se-muhammad-awais", url: "https://linkedin.com/in/se-muhammad-awais/" },
-  { icon: Github, label: "GitHub", value: "Think-Gleam", url: "https://github.com/Think-Gleam" },
+  { icon: Linkedin, label: "LinkedIn", value: "imawais-engineer", url: site.links.linkedin },
+  { icon: Github, label: "GitHub", value: "imawais-engineer", url: site.links.github },
 ];
 
 const Terms = () => {
@@ -425,7 +426,7 @@ const Terms = () => {
               </div>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button variant="hero" asChild>
-                  <Link to="/#contact">
+                  <Link to="/contact">
                     Discuss a Project <ArrowRight />
                   </Link>
                 </Button>

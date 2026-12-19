@@ -155,7 +155,7 @@ const staticRoutes: Record<string, RouteMeta> = {
   "/contact": {
     title: "Hire an n8n & AI Automation Engineer | Muhammad Awais",
     description:
-      "Hire an n8n and AI automation engineer. Share your workflow and get a scoped proposal and fixed quote within 24 hours. Engagement options, timelines, FAQ.",
+      "Hire an n8n and AI automation engineer. Share your workflow for an initial response, a practical scope, and clear next steps. Engagement options and FAQ.",
     ogImage: "/og/contact.jpg",
     ogImageAlt: "Start an automation project with Muhammad Awais",
   },
