@@ -7,7 +7,7 @@ import { existsSync, statSync, writeFileSync } from "fs";
 import { resolve } from "path";
 
 import { projects } from "../src/data/projects";
-import { routeMeta } from "../src/data/routeMeta";
+import { routeMeta, routeModified } from "../src/data/routeMeta";
 
 const BASE_URL = "https://imawais.engineer";
 
@@ -38,7 +38,9 @@ const entries: SitemapEntry[] = [
 
 const urls = entries.map((e) => {
   const m = routeMeta[e.path];
-  const lastmod = m?.article ? (m.article.modifiedTime ?? m.article.publishedTime).slice(0, 10) : null;
+  const lastmod = m?.article
+    ? (m.article.modifiedTime ?? m.article.publishedTime).slice(0, 10)
+    : routeModified[e.path] ?? null;
   const image =
     m && e.path.startsWith("/projects/")
       ? [
@@ -76,7 +78,10 @@ const items = projects
   .map((p) => ({ p, m: routeMeta[`/projects/${p.slug}`] }))
   .sort((a, b) => (b.m.article!.publishedTime > a.m.article!.publishedTime ? 1 : -1));
 
-const newest = items[0].m.article!.modifiedTime;
+const newest = items.reduce(
+  (latest, { m }) => (m.article!.modifiedTime > latest ? m.article!.modifiedTime : latest),
+  items[0].m.article!.modifiedTime,
+);
 writeFileSync(
   resolve("public/feed.xml"),
   [

@@ -37,6 +37,22 @@ export const projectPublished: Record<string, string> = {
 };
 export const PROJECT_MODIFIED = "2026-12-19";
 
+/** Content audit dates are fixed values, never build timestamps. */
+export const routeModified: Record<string, string> = {
+  "/": "2026-12-19",
+  "/projects": "2026-12-19",
+  "/services": "2026-12-19",
+  "/services/agentic-systems": "2026-12-19",
+  "/services/mcp-engineering": "2026-12-19",
+  "/services/full-stack-ai-apps": "2026-12-19",
+  "/services/hybrid-automation": "2026-12-19",
+  "/services/n8n-workflow-automation": "2026-12-19",
+  "/services/lead-qualification-crm-automation": "2026-12-19",
+  "/about": "2026-12-19",
+  "/contact": "2026-12-19",
+  "/media-kit": "2026-12-19",
+};
+
 /** Titles kept under 60 characters where the default pattern ran long. */
 const titleOverrides: Record<string, string> = {
   "/": "Muhammad Awais – AI Automation Engineer & n8n Expert",
