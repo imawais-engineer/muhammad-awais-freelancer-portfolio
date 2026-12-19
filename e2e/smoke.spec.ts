@@ -41,6 +41,20 @@ for (const path of routes) {
   });
 }
 
+test("homepage mobile hero leads with the value proposition and primary CTA", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 851 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const heading = await page.locator("h1").boundingBox();
+  const profile = await page.locator(".profile-card").boundingBox();
+  const primaryCta = await page.getByRole("link", { name: "Start an AI automation project" }).first().boundingBox();
+  expect(heading).not.toBeNull();
+  expect(profile).not.toBeNull();
+  expect(primaryCta).not.toBeNull();
+  expect(heading!.y).toBeLessThan(profile!.y);
+  expect(primaryCta!.y).toBeLessThan(profile!.y);
+  expect(primaryCta!.height).toBeGreaterThanOrEqual(44);
+});
+
 test("unknown paths return the branded noindex 404", async ({ page }) => {
   const response = await page.goto("/definitely-not-a-route", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(404);
