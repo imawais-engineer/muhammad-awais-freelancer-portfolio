@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "generate:og": "npx --yes tsx scripts/og/render-og.ts",
     "predev": "npx --yes tsx scripts/generate-sitemap.ts",
     "prebuild": "npx --yes tsx scripts/generate-sitemap.ts",
     "postbuild": "npx --yes tsx scripts/prerender-head.ts"
