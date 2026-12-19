@@ -95,6 +95,17 @@ const incomingRelationshipsOf = (nodeId: string) =>
     text: relationship.textContent?.replace(/\s+/g, " ").trim(),
   }));
 
+const loopBackRelationshipsOf = (nodeId: string) =>
+  [
+    ...container.querySelectorAll<HTMLElement>(
+      `[data-testid="workflow-mobile-graph"] [data-mobile-node-id="${nodeId}"] [data-mobile-loop-back-id]`,
+    ),
+  ].map((relationship) => ({
+    source: relationship.dataset.edgeSource,
+    target: relationship.dataset.edgeTarget,
+    text: relationship.textContent?.replace(/\s+/g, " ").trim(),
+  }));
+
 describe("N8nSimulator", () => {
   afterEach(() => {
     act(() => {
@@ -205,6 +216,7 @@ describe("N8nSimulator", () => {
     goToWorkflow(1);
     expect(mobileLevelOf("telegram")).toBeLessThan(mobileLevelOf("reel-log"));
     expect(mobileLevelOf("telegram")).toBe(mobileLevelOf("no-alert"));
+    expect(mobileLevelOf("loop-complete")).toBeGreaterThan(mobileLevelOf("reel-log"));
 
     click(byLabel("Next workflow"));
     expect(mobileLevelOf("slack")).toBe(mobileLevelOf("sheets"));
@@ -216,21 +228,36 @@ describe("N8nSimulator", () => {
     expect(mobileLevelOf("sales-alert")).toBe(mobileLevelOf("nurture"));
   });
 
-  it("renders only actual incoming mobile relationships", () => {
+  it("renders forward, alternative-entry, and loop-back mobile relationships", () => {
     renderSimulator();
 
     goToWorkflow(1);
-    expect(incomingSourcesOf("reel-log")).toEqual(["telegram"]);
+    expect(incomingSourcesOf("loop")).toEqual(["accounts"]);
+    expect(mobileLevelOf("loop")).toBeLessThan(mobileLevelOf("wait"));
     expect(incomingRelationshipsOf("reel-log")).toEqual([
       { source: "telegram", target: "reel-log", text: "From: Telegram — Send Message · STORE" },
     ]);
+    expect(loopBackRelationshipsOf("reel-log")).toEqual([
+      {
+        source: "reel-log",
+        target: "loop",
+        text: "Returns to: Loop Over Items · NEXT ITEM",
+      },
+    ]);
+    expect(loopBackRelationshipsOf("no-alert")).toEqual([
+      {
+        source: "no-alert",
+        target: "loop",
+        text: "Returns to: Loop Over Items · NEXT ITEM",
+      },
+    ]);
 
     click(byLabel("Next workflow"));
-    expect(incomingSourcesOf("merge")).toEqual(["gmail", "web-form"]);
-    expect(incomingRelationshipsOf("merge")).toEqual([
-      { source: "gmail", target: "merge", text: "From: Gmail Trigger · EMAIL" },
-      { source: "web-form", target: "merge", text: "From: Form Trigger · FORM" },
-    ]);
+    expect(incomingSourcesOf("normalize")).toEqual(["gmail", "web-form"]);
+    expect(incomingRelationshipsOf("normalize")).toEqual([]);
+    expect(
+      container.querySelector('[data-mobile-node-id="normalize"] [data-mobile-alternative-entry]'),
+    ).toHaveTextContent("From either: Gmail Trigger / Form Trigger");
 
     click(byLabel("Next workflow"));
     expect(incomingSourcesOf("crm-assign")).toEqual(["sales-alert"]);
@@ -242,6 +269,24 @@ describe("N8nSimulator", () => {
       { source: "crm-assign", target: "persist", text: "From: HubSpot — Assign Owner · ALL" },
       { source: "nurture", target: "persist", text: "From: Gmail — Nurture Reply · ALL" },
     ]);
+  });
+
+  it("renders each node's explicit badge without labeling broad logic as IF", () => {
+    renderSimulator();
+
+    const renderedTag = (nodeId: string) =>
+      container.querySelector(`[data-testid="workflow-mobile-graph"] [data-node-id="${nodeId}"] [data-node-tag]`)
+        ?.textContent;
+
+    expect(renderedTag("normalize")).toBe("CODE");
+    goToWorkflow(1);
+    expect(renderedTag("loop")).toBe("LOOP");
+    expect(renderedTag("wait")).toBe("WAIT");
+    expect(renderedTag("outlier-code")).toBe("CODE");
+    expect(renderedTag("threshold")).toBe("IF");
+    click(byLabel("Next workflow"));
+    expect(renderedTag("normalize")).toBe("SET");
+    expect(renderedTag("route")).toBe("SWITCH");
   });
 
   it("completes reduced-motion runs immediately without timers or animation", () => {
@@ -296,17 +341,18 @@ describe("workflow simulation copy", () => {
         "Schedule Trigger",
         "Google Sheets — Get Rows",
         "Loop Over Items",
+        "Wait — Rate Limit",
         "HTTP Request — SocialCrawl",
         "Code — Calculate Median",
         "IF — Outlier ≥ 3×",
         "Telegram — Send Message",
         "Google Sheets — Append Row",
         "No Operation",
+        "No Operation — Complete",
       ],
       [
         "Gmail Trigger",
         "Form Trigger",
-        "Merge",
         "Edit Fields — Normalize",
         "OpenAI — Classify Ticket",
         "Switch — Route by Urgency",

@@ -24,17 +24,20 @@ const workflowEdges = [
   [
     ["schedule-accounts", "schedule", "accounts"],
     ["accounts-loop", "accounts", "loop"],
-    ["loop-api", "loop", "social-api"],
+    ["loop-wait", "loop", "wait"],
+    ["wait-api", "wait", "social-api"],
     ["api-code", "social-api", "outlier-code"],
     ["code-threshold", "outlier-code", "threshold"],
     ["threshold-telegram", "threshold", "telegram"],
     ["telegram-log", "telegram", "reel-log"],
     ["threshold-no-alert", "threshold", "no-alert"],
+    ["loop-done", "loop", "loop-complete"],
+    ["log-next-item", "reel-log", "loop", "loop-back"],
+    ["no-alert-next-item", "no-alert", "loop", "loop-back"],
   ],
   [
-    ["gmail-merge", "gmail", "merge"],
-    ["form-merge", "web-form", "merge"],
-    ["merge-normalize", "merge", "normalize"],
+    ["gmail-normalize", "gmail", "normalize"],
+    ["form-normalize", "web-form", "normalize"],
     ["normalize-classify", "normalize", "classify"],
     ["classify-route", "classify", "route"],
     ["route-slack", "route", "slack"],
@@ -65,7 +68,9 @@ const workflowEdges = [
     ["collaboration-ack", "collaboration", "ack"],
     ["business-ack", "business", "ack"],
   ],
-].map((edges) => edges.map(([id, source, target]) => ({ id, source, target })));
+].map((edges) =>
+  edges.map(([id, source, target, kind = "forward"]) => ({ id, source, target, kind })),
+);
 
 for (const path of routes) {
   test(`${path} renders through the local static server without browser or first-party request errors`, async ({ page, baseURL }) => {
@@ -166,23 +171,28 @@ test("homepage workflow simulator supports arrows, swipe, keyboard, and simulati
   await expect(position).toContainText("2 / 5");
   expect(await levelOf("telegram")).toBeLessThan(await levelOf("reel-log"));
   expect(await levelOf("telegram")).toBe(await levelOf("no-alert"));
+  expect(await levelOf("loop-complete")).toBeGreaterThan(await levelOf("reel-log"));
   expect(await incomingRelationshipsOf("reel-log")).toEqual({
     sources: ["telegram"],
     relationships: [
       { source: "telegram", target: "reel-log", text: "From: Telegram — Send Message · STORE" },
     ],
   });
+  await expect(
+    simulator.locator('[data-mobile-node-id="reel-log"] [data-mobile-loop-back-id="log-next-item"]'),
+  ).toContainText("Returns to: Loop Over Items · NEXT ITEM");
+  expect(await levelOf("loop")).toBeLessThan(await levelOf("wait"));
 
   await next.click();
   await expect(simulator.getByRole("heading", { level: 2 })).toHaveText("AI customer-support triage");
   await expect(position).toContainText("3 / 5");
-  expect(await incomingRelationshipsOf("merge")).toEqual({
+  expect(await incomingRelationshipsOf("normalize")).toEqual({
     sources: ["gmail", "web-form"],
-    relationships: [
-      { source: "gmail", target: "merge", text: "From: Gmail Trigger · EMAIL" },
-      { source: "web-form", target: "merge", text: "From: Form Trigger · FORM" },
-    ],
+    relationships: [],
   });
+  await expect(simulator.locator('[data-mobile-node-id="normalize"] [data-mobile-alternative-entry]')).toHaveText(
+    "From either: Gmail Trigger / Form Trigger",
+  );
 
   await simulator.focus();
   await page.keyboard.press("ArrowRight");
@@ -268,12 +278,20 @@ test("simulator layout fits every target viewport without overlap or clipping", 
           return bounds.width > 0 && bounds.height > 0 && getComputedStyle(target).visibility !== "hidden";
         };
         const simulatorRect = rect(element);
+        const headingRowRect = rect(element.querySelector<HTMLElement>('[data-testid="workflow-heading-row"]')!);
+        const copyRect = rect(element.querySelector<HTMLElement>('[data-testid="workflow-copy"]')!);
         const controls = [...element.querySelectorAll<HTMLElement>(
           '[aria-label="Previous workflow"], [aria-label="Next workflow"]',
         )].filter(visible).map((control) => ({
           label: control.getAttribute("aria-label"),
           rect: rect(control),
         }));
+        const controlGroupRect = {
+          left: Math.min(...controls.map(({ rect: bounds }) => bounds.left)),
+          right: Math.max(...controls.map(({ rect: bounds }) => bounds.right)),
+          top: Math.min(...controls.map(({ rect: bounds }) => bounds.top)),
+          bottom: Math.max(...controls.map(({ rect: bounds }) => bounds.bottom)),
+        };
         const cards = [...element.querySelectorAll<HTMLElement>("[data-node-id]")]
           .filter(visible)
           .map((card) => {
@@ -307,8 +325,11 @@ test("simulator layout fits every target viewport without overlap or clipping", 
         return {
           pageFits: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
           simulatorRect,
+          headingRowRect,
+          copyRect,
           simulatorScrollLeft: element.scrollLeft,
           controls,
+          controlGroupRect,
           cards,
           text,
           contentRegions,
@@ -336,6 +357,27 @@ test("simulator layout fits every target viewport without overlap or clipping", 
         expect(control.rect.right, `${width}px ${control.label} right overflow`).toBeLessThanOrEqual(
           geometry.simulatorRect.right + 1,
         );
+      }
+
+      if (width === 320 || width === 390) {
+        const rowCenter = (geometry.headingRowRect.left + geometry.headingRowRect.right) / 2;
+        const controlCenter =
+          (geometry.controlGroupRect.left + geometry.controlGroupRect.right) / 2;
+        expect(Math.abs(controlCenter - rowCenter), `${width}px arrows centered below copy`).toBeLessThanOrEqual(1);
+        expect(geometry.controlGroupRect.top, `${width}px arrows follow summary`).toBeGreaterThanOrEqual(
+          geometry.copyRect.bottom + 10,
+        );
+      }
+
+      if (width === 1280 || width === 1440) {
+        expect(
+          Math.abs(geometry.controlGroupRect.right - geometry.headingRowRect.right),
+          `${width}px arrows align to heading row right`,
+        ).toBeLessThanOrEqual(1);
+        expect(
+          Math.abs(geometry.controlGroupRect.top - geometry.headingRowRect.top),
+          `${width}px arrows align to heading row top`,
+        ).toBeLessThanOrEqual(1);
       }
 
       expect(geometry.cards.length, `${width}px workflow ${workflowIndex + 1} visible cards`).toBeGreaterThan(0);
@@ -406,11 +448,21 @@ test("desktop workflow graphs keep every card visible and every edge rendered", 
       const edges = [...element.querySelectorAll<SVGGElement>("[data-edge-id]")].map((group) => {
         const path = group.querySelector<SVGPathElement>(":scope > path")!;
         const d = path.getAttribute("d") ?? "";
+        const transform = path.getScreenCTM()!;
+        const totalLength = path.getTotalLength();
+        const samples = Array.from({ length: 39 }, (_, index) => {
+          const point = path.getPointAtLength((totalLength * (index + 1)) / 40);
+          const screenPoint = new DOMPoint(point.x, point.y).matrixTransform(transform);
+          return { x: screenPoint.x, y: screenPoint.y };
+        });
         return {
           id: group.dataset.edgeId!,
           source: group.dataset.edgeSource!,
           target: group.dataset.edgeTarget!,
+          kind: group.dataset.edgeKind!,
+          dasharray: path.getAttribute("stroke-dasharray"),
           d,
+          samples,
           coordinates: (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number),
         };
       });
@@ -418,20 +470,37 @@ test("desktop workflow graphs keep every card visible and every edge rendered", 
     });
 
     expect(geometry.nodes.length).toBeGreaterThan(0);
-    expect(geometry.edges.map(({ id, source, target }) => ({ id, source, target }))).toEqual(
+    expect(geometry.edges.map(({ id, source, target, kind }) => ({ id, source, target, kind }))).toEqual(
       workflowEdges[workflowIndex],
     );
 
     for (const edge of geometry.edges) {
       expect(edge.d, `${edge.id} path`).toMatch(/^M /);
-      expect(edge.coordinates, `${edge.id} path coordinates`).toHaveLength(8);
-      const [startX, , firstControlX, , secondControlX, , endX] = edge.coordinates;
-      expect(endX - startX, `${edge.id} visible horizontal gap`).toBeGreaterThanOrEqual(8);
-      expect(firstControlX, `${edge.id} first control doubles back`).toBeGreaterThan(startX);
-      expect(secondControlX, `${edge.id} control points cross`).toBeGreaterThanOrEqual(
-        firstControlX,
-      );
-      expect(endX, `${edge.id} final segment doubles back`).toBeGreaterThan(secondControlX);
+      if (edge.kind === "loop-back") {
+        expect(edge.d, `${edge.id} curved return path`).toContain(" L ");
+        expect(edge.dasharray, `${edge.id} dashed return path`).toBe("8 6");
+      } else {
+        expect(edge.coordinates, `${edge.id} path coordinates`).toHaveLength(8);
+        const [startX, , firstControlX, , secondControlX, , endX] = edge.coordinates;
+        expect(endX - startX, `${edge.id} visible horizontal gap`).toBeGreaterThanOrEqual(8);
+        expect(firstControlX, `${edge.id} first control doubles back`).toBeGreaterThan(startX);
+        expect(secondControlX, `${edge.id} control points cross`).toBeGreaterThanOrEqual(
+          firstControlX,
+        );
+        expect(endX, `${edge.id} final segment doubles back`).toBeGreaterThan(secondControlX);
+      }
+
+      for (const node of geometry.nodes) {
+        if (node.id === edge.source || node.id === edge.target) continue;
+        const crossesCard = edge.samples.some(
+          (point) =>
+            point.x > node.rect.left + 1 &&
+            point.x < node.rect.right - 1 &&
+            point.y > node.rect.top + 1 &&
+            point.y < node.rect.bottom - 1,
+        );
+        expect(crossesCard, `${edge.id} crosses through ${node.id}`).toBe(false);
+      }
     }
 
     for (const node of geometry.nodes) {
@@ -462,6 +531,41 @@ test("desktop workflow graphs keep every card visible and every edge rendered", 
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   expect(consoleErrors).toEqual([]);
+});
+
+test("site header switches cleanly from mobile to desktop navigation at 1024px", async ({ page }) => {
+  const boundaryCases = [
+    { width: 768, mobile: true },
+    { width: 800, mobile: true },
+    { width: 1023, mobile: true },
+    { width: 1024, mobile: false },
+  ];
+
+  for (const { width, mobile } of boundaryCases) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const primaryNav = page.getByRole("navigation", { name: "Primary" });
+    const menuButton = page.getByRole("button", { name: "Open menu" });
+    if (mobile) {
+      await expect(primaryNav).toBeHidden();
+      await expect(menuButton).toBeVisible();
+      await menuButton.click();
+      await expect(page.getByRole("navigation", { name: "Mobile" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Close menu" })).toBeVisible();
+    } else {
+      await expect(primaryNav).toBeVisible();
+      await expect(menuButton).toBeHidden();
+      await expect(page.getByRole("navigation", { name: "Mobile" })).toHaveCount(0);
+    }
+
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+      ),
+      `${width}px header overflow`,
+    ).toBe(true);
+  }
 });
 
 test("local static server returns the branded noindex 404 for unknown paths", async ({ page }) => {
