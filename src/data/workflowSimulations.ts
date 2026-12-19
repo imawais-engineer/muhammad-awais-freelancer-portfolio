@@ -43,7 +43,7 @@ export const WORKFLOW_CANVAS = {
   width: 1160,
   height: 500,
   nodeWidth: 168,
-  nodeHeight: 88,
+  nodeHeight: 116,
 } as const;
 
 const slackReporting: WorkflowSimulation = {
