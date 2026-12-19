@@ -23,7 +23,7 @@ export const projectSeo: Record<string, ProjectSeo> = {
   "instagram-reel-recreation-gemini-minimax": {
     topic: "AI video generation n8n workflow",
     title: "Instagram Reel Recreation with Gemini 2.0 & MiniMax AI",
-    description: "Production n8n workflow that downloads Instagram Reels, extracts prompts with Gemini 2.0 Flash and generates fresh AI videos with MiniMax on Replicate.",
+    description: "Portfolio n8n workflow that downloads Reels, extracts video prompts with Gemini 2.0 Flash, and generates an AI variation with MiniMax on Replicate.",
     ctaHeading: "Want AI video content produced on autopilot?",
     ctaLabel: "Build a similar AI video workflow",
     related: ["instagram-reels-outlier-telegram-n8n", "youtube-publishing-automation", "slack-reporting-pipeline-apify-n8n"],
@@ -38,8 +38,8 @@ export const projectSeo: Record<string, ProjectSeo> = {
   },
   "automated-offer-letter-response-tracking": {
     topic: "HR document automation with n8n",
-    title: "Automated Offer Letter & Signature Tracking via n8n",
-    description: "n8n HR document workflow that compiles PDF offer letters from Google Docs, tracks one-click recipient replies and syncs status updates to Google Sheets.",
+    title: "Automated Offer Letter & Response Tracking via n8n",
+    description: "n8n HR workflow that builds PDF offer letters from Google Docs, captures one-click accept or decline responses, and updates status in Google Sheets.",
     ctaHeading: "Sending documents and chasing replies by hand?",
     ctaLabel: "Build a similar document workflow",
     related: ["client-intake-onboarding-automation", "ai-email-labeling-agent-gmail", "lead-reply-sync-gohighlevel-clickup"],
@@ -63,7 +63,7 @@ export const projectSeo: Record<string, ProjectSeo> = {
   "voice-ai-appointment-booking-elevenlabs-calcom": {
     topic: "voice AI appointment booking agent",
     title: "Voice AI Booking Agent: ElevenLabs, Cal.com & n8n",
-    description: "Production voice AI appointment agent: ElevenLabs calls an n8n webhook to check live Cal.com calendar slots and books verified meetings over the phone.",
+    description: "Portfolio voice booking workflow where ElevenLabs calls n8n to check live Cal.com availability, create a booking, and confirm the result during the call.",
     ctaHeading: "Missing bookings from calls you can't answer?",
     ctaLabel: "Build a similar voice booking agent",
     related: ["whatsapp-ai-assistant-google-docs", "ai-lead-meeting-scheduling-zoho-gemini", "ai-customer-support-triage"],
@@ -71,7 +71,7 @@ export const projectSeo: Record<string, ProjectSeo> = {
   "linkedin-job-search-automation-openai-telegram": {
     topic: "LinkedIn job search automation n8n",
     title: "LinkedIn Job Automation with OpenAI & Telegram Alerts",
-    description: "n8n automation that scrapes LinkedIn openings daily, matches candidate profiles using OpenAI, drafts custom proposals and dispatches alerts to Telegram.",
+    description: "n8n portfolio workflow that checks LinkedIn jobs, matches them to a resume, drafts tailored cover letters, and sends daily Telegram alerts.",
     ctaHeading: "Ready to automate your job search?",
     ctaLabel: "Build a similar job search automation",
     related: ["ai-email-labeling-agent-gmail", "slack-reporting-pipeline-apify-n8n"],
@@ -132,7 +132,7 @@ export const projectSeo: Record<string, ProjectSeo> = {
     topic: "WhatsApp AI chatbot knowledge base",
     title: "WhatsApp AI Assistant with Google Docs Knowledge Base",
     h1: "WhatsApp AI Chatbot with a Google Docs Knowledge Base",
-    description: "24/7 WhatsApp AI customer agent built with n8n that grounds conversations in live Google Docs, maintains per-contact memory and escalates complex queries.",
+    description: "WhatsApp AI assistant built with n8n that uses a live Google Doc and per-contact memory, then directs unresolved queries to customer support.",
     ctaHeading: "Want an AI assistant answering on WhatsApp?",
     ctaLabel: "Build a similar AI assistant",
     related: ["multi-query-rag-supabase-openai", "ai-customer-support-triage", "voice-ai-appointment-booking-elevenlabs-calcom"],
@@ -148,7 +148,7 @@ export const projectSeo: Record<string, ProjectSeo> = {
   "client-intake-onboarding-automation": {
     topic: "client onboarding workflow automation",
     title: "Automated Client Intake & Onboarding Pipeline with n8n",
-    description: "End-to-end client onboarding automation chaining intake forms, calendar booking, invoice generation and Notion workspace provisioning seamlessly.",
+    description: "Client onboarding automation that connects intake, calendar booking, Stripe payment tracking, and Notion checklist provisioning through n8n.",
     ctaHeading: "Want intake and onboarding to run itself?",
     ctaLabel: "Build a similar onboarding system",
     related: ["ai-lead-qualification-real-estate", "lead-reply-sync-gohighlevel-clickup", "automated-offer-letter-response-tracking", "hubspot-lead-routing-gpt4-airtable"],
@@ -156,7 +156,7 @@ export const projectSeo: Record<string, ProjectSeo> = {
   "youtube-publishing-automation": {
     topic: "YouTube video publishing automation",
     title: "AI YouTube Publishing & SEO Metadata Pipeline",
-    description: "Automated content pipeline that ingests raw video files from Google Drive, generates optimized YouTube titles and tags with AI and schedules publishing.",
+    description: "n8n workflow that reads pending videos in batches, downloads files from Drive, generates YouTube metadata with AI, uploads, and updates status.",
     ctaHeading: "Publishing content manually every week?",
     ctaLabel: "Build a similar content automation",
     related: ["ai-review-management-system", "slack-reporting-pipeline-apify-n8n", "instagram-reel-recreation-gemini-minimax"],
@@ -164,7 +164,7 @@ export const projectSeo: Record<string, ProjectSeo> = {
   "lead-reply-sync-gohighlevel-clickup": {
     topic: "GoHighLevel CRM ClickUp automation",
     title: "GoHighLevel Lead Sync & ClickUp Task Automation",
-    description: "Two-way CRM integration linking GoHighLevel and ClickUp: auto-assigns sales follow-ups, syncs reply sentiment and eliminates lead response delays.",
+    description: "n8n lead workflow checks a Google Sheet reply flag, updates GoHighLevel status and tags, creates ClickUp tasks, then marks each row processed.",
     ctaHeading: "Leads going cold between replies?",
     ctaLabel: "Build a similar follow-up system",
     related: ["ai-lead-qualification-real-estate", "client-intake-onboarding-automation", "automated-offer-letter-response-tracking", "hubspot-lead-routing-gpt4-airtable", "ai-lead-meeting-scheduling-zoho-gemini"],

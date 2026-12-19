@@ -128,7 +128,7 @@ const ProjectDetail = () => {
             {project.clientWork ? (
               <span className="tech-tag">Real client engagement</span>
             ) : (
-              <span className="tech-tag">Production Agentic Spec</span>
+              <span className="tech-tag">Portfolio build</span>
             )}
           </div>
           <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">
@@ -173,7 +173,7 @@ const ProjectDetail = () => {
             <figcaption className="mt-3 font-mono text-xs text-muted-foreground">
               {project.clientWork
                 ? "Actual workflow canvas from the delivered client build."
-                : "Actual workflow canvas from this demonstration build."}
+                : "Workflow canvas from this portfolio build."}
             </figcaption>
           </figure>
         )}

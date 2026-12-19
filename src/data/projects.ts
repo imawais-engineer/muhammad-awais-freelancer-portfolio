@@ -35,7 +35,7 @@ export interface Project {
   securityGovernance?: string[];
   fullStackIntegration?: { title: string; detail: string }[];
   featured?: boolean;
-  clientWork?: boolean;
+  clientWork: boolean;
   rating: string;
   feedback?: string;
   problem: string[];
@@ -58,11 +58,11 @@ export const projects: Project[] = [
     shortName: "LinkedIn Job Search Automation",
     summary:
       "Scrapes LinkedIn jobs daily, matches them against a resume with Gemini or OpenAI, writes a tailored cover letter for each match, and delivers everything to Google Sheets and Telegram — cutting 3+ hours of daily job hunting to under 5 minutes.",
-    headlineResult: "3+ hrs/day → under 5 min",
+    headlineResult: "Target: review matched jobs in under 5 min",
     category: "AI Agents",
     clientType: "Job seekers / professionals",
     industry: "Career / Recruitment Automation",
-    timeframe: "Published Aug 31, 2026",
+    timeframe: "Published Aug 18, 2026",
     role: "AI Workflow Automation Specialist | n8n Developer",
     tools: ["n8n", "LinkedIn", "OpenAI", "Google Gemini", "Google Sheets", "Google Drive", "Telegram Bot", "Web Scraping"],
     platform: "n8n",
@@ -108,10 +108,10 @@ export const projects: Project[] = [
       "Daily Telegram alerts with matched listings, apply links, and cover letter drafts.",
     ],
     results: [
-      "Job search time cut from 3+ hours daily to under 5 minutes of review.",
-      "Cover letter writing time eliminated — AI generates drafts instantly.",
-      "Match accuracy: only relevant jobs reach the user.",
-      "No missed postings — every fitting opportunity is captured daily.",
+      "Target: reduce daily job-search review from 3+ hours to under 5 minutes.",
+      "Workflow capability: AI generates a tailored cover-letter draft for each matched role.",
+      "Designed to send only jobs that pass the configured resume-match criteria.",
+      "Designed to check matching LinkedIn postings on the daily schedule.",
     ],
     proof: ["Live production workflow", "Demonstration build"],
   },
@@ -290,6 +290,7 @@ export const projects: Project[] = [
     tools: ["n8n", "OpenAI", "Groq", "Gmail", "Airtable", "Webhooks", "JavaScript"],
     platform: "n8n",
     featured: true,
+    clientWork: true,
     rating: "5.0 / 5.0",
     feedback: "Great Work!",
     problem: [
@@ -352,6 +353,7 @@ export const projects: Project[] = [
     role: "Make.com Automation Developer (sole freelancer)",
     tools: ["Make.com", "BrowserAct", "Telegram API", "Gmail", "Outlook", "CRM"],
     platform: "Make.com",
+    clientWork: true,
     rating: "4.9 / 5.0",
     feedback: "Great Work!",
     problem: [
@@ -412,6 +414,7 @@ export const projects: Project[] = [
     role: "Workflow Automation Engineer (sole freelancer)",
     tools: ["n8n", "Gmail API", "OpenAI", "JavaScript", "Webhooks"],
     platform: "n8n",
+    clientWork: true,
     rating: "5.0 / 5.0",
     feedback: "Great Work!",
     problem: [
@@ -543,6 +546,7 @@ export const projects: Project[] = [
     tools: ["n8n", "Kapso WhatsApp", "Google Docs", "Google Gemini", "Google Sheets", "JavaScript"],
     platform: "n8n",
     featured: true,
+    clientWork: true,
     rating: "5.0 / 5.0",
     feedback: "Great Work!",
     problem: [
@@ -609,6 +613,7 @@ export const projects: Project[] = [
     role: "Automation Engineer & AI Workflow Architect (sole freelancer)",
     tools: ["n8n", "Apify", "OpenRouter", "Slack API", "Google Sheets", "JavaScript"],
     platform: "n8n",
+    clientWork: true,
     rating: "5.0 / 5.0",
     feedback: "Great Work!",
     problem: [
@@ -685,6 +690,7 @@ export const projects: Project[] = [
     ],
     platform: "n8n",
     featured: true,
+    clientWork: true,
     rating: "5.0 / 5.0",
     feedback: "Great Work!",
     problem: [
@@ -751,6 +757,7 @@ export const projects: Project[] = [
     role: "AI Workflow Automation Engineer (sole freelancer)",
     tools: ["n8n", "OpenAI", "Google Drive", "Google Sheets", "YouTube API", "Gmail", "JavaScript"],
     platform: "n8n",
+    clientWork: true,
     rating: "5.0 / 5.0",
     feedback: "Great Work!",
     problem: [
@@ -815,6 +822,7 @@ export const projects: Project[] = [
     role: "Workflow Automation Engineer (sole freelancer)",
     tools: ["n8n", "Google Sheets", "GoHighLevel", "ClickUp", "JavaScript", "Webhooks"],
     platform: "n8n",
+    clientWork: true,
     rating: "5.0 / 5.0",
     feedback: "Great Work!",
     problem: [
@@ -880,6 +888,7 @@ export const projects: Project[] = [
     tools: ["n8n", "Supabase Vector Store", "OpenAI GPT-5-mini", "NVIDIA Embeddings", "JavaScript"],
     platform: "n8n",
     featured: true,
+    clientWork: true,
     rating: "5.0 / 5.0",
     feedback: "Great Work!",
     problem: [
@@ -952,7 +961,7 @@ export const projects: Project[] = [
     name: "Automated Business KPI Analysis & Growth Insights",
     shortName: "Business KPI Analysis",
     summary: "Business metrics are pulled, normalised and written up as an AI growth summary on a schedule, so leadership reads a report instead of building a spreadsheet.",
-    headlineResult: "Reporting effort cut to minutes",
+    headlineResult: "Target: reporting effort reduced to minutes",
     category: "Reporting",
     clientType: "Portfolio build",
     industry: "Business Intelligence / Reporting",
@@ -969,7 +978,7 @@ export const projects: Project[] = [
     scale: [{"label": "Records per run", "value": "200–1,000"}, {"label": "Frequency", "value": "Daily / weekly configurable"}, {"label": "Workflow steps", "value": "8–10"}, {"label": "Integrations", "value": "4"}],
     logic: ["Every metric gets a period-over-period delta.", "Metrics moving beyond the expected range are flagged as anomalies.", "Historical log kept for every run so trends stay comparable."],
     output: ["One normalised metrics sheet with deltas already computed.", "A short written summary explaining what moved and why it matters."],
-    results: ["Reporting effort cut from hours to minutes.", "Decisions start from current numbers instead of last month's file.", "Consistent format every run — no reformatting between reports.", "Anomalies surface automatically instead of being spotted by accident."],
+    results: ["Target: reduce reporting effort from hours to minutes.", "Designed to give decision-makers current metrics instead of relying on the previous month's file.", "Workflow capability: produce the same report format on every run.", "Designed to flag anomalies automatically for review."],
     proof: ["Portfolio build", "Actual n8n workflow canvas"],
   },
   {
@@ -977,7 +986,7 @@ export const projects: Project[] = [
     name: "Automated Offer Letter & Response Tracking System",
     shortName: "Offer Letter Automation",
     summary: "Pending offers turn into generated, PDF-converted, emailed letters with one-click Accept/Decline, and every response is captured and written back automatically.",
-    headlineResult: "Zero manual follow-up",
+    headlineResult: "Designed to automate response follow-up",
     category: "Content",
     clientType: "Portfolio build",
     industry: "HR / Recruitment",
@@ -994,7 +1003,7 @@ export const projects: Project[] = [
     scale: [{"label": "Offers per cycle", "value": "10–50"}, {"label": "Workflow steps", "value": "10–12"}, {"label": "Integrations", "value": "5"}],
     logic: ["Late or invalid responses are rejected against the deadline check.", "Timeout path fires automatically when no answer arrives.", "Every status change is written back so the sheet stays authoritative."],
     output: ["Generated PDF offer stored in Drive and delivered by email.", "Updated status row plus automated notifications to candidate and HR."],
-    results: ["The full cycle runs without manual follow-up.", "No offer lost in an inbox or forgotten in a spreadsheet.", "HR sees the exact status of every offer at a glance.", "Candidates get a fast, professional experience."],
+    results: ["Designed to run the offer-and-response cycle without manual follow-up.", "Workflow capability: record each response in the tracking sheet.", "Workflow capability: show HR the current status of every offer.", "Expected benefit: a faster, more consistent candidate response process."],
     proof: ["Portfolio build", "Actual n8n workflow canvas"],
   },
   {
@@ -1002,7 +1011,7 @@ export const projects: Project[] = [
     name: "Dynamic HubSpot Lead Routing with GPT-4 & Airtable",
     shortName: "HubSpot Lead Routing",
     summary: "Every new HubSpot contact is scored by an AI agent against an Airtable team database and routed to the right rep in seconds.",
-    headlineResult: "Leads routed in seconds",
+    headlineResult: "Target: route leads in seconds",
     category: "Lead & CRM",
     clientType: "Portfolio build",
     industry: "Sales / CRM",
@@ -1019,7 +1028,7 @@ export const projects: Project[] = [
     scale: [{"label": "Leads per day", "value": "20–200"}, {"label": "Latency", "value": "Under 60 seconds"}, {"label": "Workflow steps", "value": "8–9"}, {"label": "Integrations", "value": "6"}],
     logic: ["Structured output parser — the AI returns a decision the system can act on, not free text.", "Territory, fit and current workload all influence the pick.", "A fallback path guarantees no lead ends up unrouted."],
     output: ["Owned lead record in Airtable and HubSpot.", "Slack post and email to the assigned rep with full context."],
-    results: ["Leads distributed in seconds, not when someone next checks the queue.", "No manual triage meeting or shared inbox.", "Fair, consistent distribution across the team.", "Every decision written back for a full audit trail."],
+    results: ["Target: distribute leads in seconds instead of waiting for manual queue review.", "Designed to remove routine shared-inbox triage.", "Designed to apply the same routing criteria across the team.", "Workflow capability: write every routing decision back for an audit trail."],
     proof: ["Portfolio build", "Actual n8n workflow canvas"],
   },
   {
@@ -1027,7 +1036,7 @@ export const projects: Project[] = [
     name: "AI Lead Meeting Scheduling with Zoho CRM, Google Calendar & Gemini",
     shortName: "AI Lead Meeting Scheduling",
     summary: "A new Zoho lead becomes a booked, conflict-free meeting on the assigned rep's calendar with a Zoom link and a personalised invite.",
-    headlineResult: "Zero scheduling back-and-forth",
+    headlineResult: "Designed to remove scheduling back-and-forth",
     category: "Lead & CRM",
     clientType: "Portfolio build",
     industry: "Sales / CRM",
@@ -1044,7 +1053,7 @@ export const projects: Project[] = [
     scale: [{"label": "Leads per week", "value": "10–100"}, {"label": "Slot search window", "value": "14 days"}, {"label": "Workflow steps", "value": "9–11"}, {"label": "Integrations", "value": "6"}],
     logic: ["Slots must satisfy working hours, duration and buffer constraints.", "No suitable slot triggers a polite fallback email asking for preferred times.", "Meeting details are logged to the CRM so nothing lives only in email."],
     output: ["Booked calendar event with Zoom link.", "Personalised HTML invite to the lead.", "Meeting record logged in Zoho CRM."],
-    results: ["Leads get a booked meeting without human back-and-forth.", "No double bookings and no timezone mistakes.", "Reps see meetings appear with full context.", "Fallback path means no lead reaches a dead end."],
+    results: ["Designed to book meetings without routine human back-and-forth.", "Designed to prevent double bookings and timezone mistakes by checking the live calendar.", "Workflow capability: add meetings to the calendar with lead context.", "Workflow capability: send unhandled cases through a fallback path."],
     proof: ["Portfolio build", "Actual n8n workflow canvas"],
   },
   {
@@ -1052,7 +1061,7 @@ export const projects: Project[] = [
     name: "Voice AI Appointment Booking with ElevenLabs & Cal.com",
     shortName: "Voice AI Appointment Booking",
     summary: "A caller speaks their request and a voice agent checks real Cal.com availability and books the appointment before the call ends.",
-    headlineResult: "Books inside the call",
+    headlineResult: "Designed to book during the call",
     category: "AI Agents",
     clientType: "Portfolio build",
     industry: "Service Businesses / Appointments",
@@ -1069,7 +1078,7 @@ export const projects: Project[] = [
     scale: [{"label": "Calls per day", "value": "20–500"}, {"label": "Response time", "value": "Under 3 seconds"}, {"label": "Workflow steps", "value": "6–7"}, {"label": "Integrations", "value": "3"}],
     logic: ["Intent is decided before any calendar call is made.", "Availability always comes from the live calendar — never an estimate.", "Booking writes straight to Cal.com, so a double booking is not possible."],
     output: ["Real availability list, or a confirmed booking with spoken confirmation."],
-    results: ["Booking completes inside the call, not over a later email thread.", "After-hours and high-volume calls handled without staff.", "No no-shows caused by misheard or unconfirmed times.", "Consistent, natural conversational experience every time."],
+    results: ["Designed to complete a booking during the call instead of a later email thread.", "Workflow capability: accept after-hours and concurrent booking requests without a live scheduler.", "Designed to reduce booking errors by reading back confirmed times.", "Expected benefit: a consistent conversational booking flow."],
     proof: ["Portfolio build", "Actual n8n workflow canvas"],
   },
   {
@@ -1077,7 +1086,7 @@ export const projects: Project[] = [
     name: "Recreate Instagram Reels on Demand with Gemini & MiniMax",
     shortName: "AI Instagram Reel Recreation",
     summary: "Paste an Instagram Reel URL into a chat and the workflow downloads it, has Gemini 2.0 Flash describe it frame by frame, then generates a brand-new AI reel with MiniMax Video-01 on Replicate.",
-    headlineResult: "Reel URL in → new AI reel out",
+    headlineResult: "Workflow capability: Reel URL in → AI reel out",
     category: "Content",
     clientType: "Portfolio build",
     industry: "Content Creation / Social Media",
@@ -1130,10 +1139,10 @@ export const projects: Project[] = [
       "A detailed AI description of the source reel that can be reused as a prompt.",
     ],
     results: [
-      "One URL produces a fresh AI variation of a reel without filming or editing.",
-      "The visual style of the original is kept, because the prompt comes from a frame-by-frame analysis.",
-      "Video generation is fully hands-off thanks to automatic status polling.",
-      "Easy to extend: style variations, branding overlays, cloud storage or auto-posting.",
+      "Workflow capability: turn one Reel URL into a new AI-generated variation.",
+      "Designed to carry visual details into the prompt through frame-by-frame analysis.",
+      "Workflow capability: poll generation status automatically until the output is ready.",
+      "Designed for extensions such as style variations, branding overlays, cloud storage, or auto-posting.",
     ],
     proof: ["Portfolio build", "Actual n8n workflow canvas"],
   },
