@@ -79,11 +79,11 @@ describe("rendered head", () => {
 
   it("uses the project title and canonical", async () => {
     shell();
-    await renderSeo("/projects/hierarchical-support-swarm");
+    await renderSeo("/projects/ai-customer-support-triage");
 
-    expect(document.title).toBe(getRouteMeta("/projects/hierarchical-support-swarm")?.title);
+    expect(document.title).toBe(getRouteMeta("/projects/ai-customer-support-triage")?.title);
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
-      "https://imawais.engineer/projects/hierarchical-support-swarm",
+      "https://imawais.engineer/projects/ai-customer-support-triage",
     );
     expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
   });
