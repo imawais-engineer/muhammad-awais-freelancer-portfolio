@@ -537,7 +537,7 @@ export default function N8nSimulator() {
       onPointerCancel={() => {
         pointerStartRef.current = null;
       }}
-      className="relative touch-pan-y overflow-hidden rounded-xl border border-panel-border bg-[#090b11] p-4 shadow-2xl backdrop-blur focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:p-5"
+      className="relative touch-pan-y overflow-clip rounded-xl border border-panel-border bg-[#090b11] p-4 shadow-2xl backdrop-blur focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:p-5"
       data-reduced-motion={reduceMotion ? "true" : "false"}
       data-testid="workflow-simulator"
     >

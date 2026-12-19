@@ -2,10 +2,19 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import N8nSimulator from "@/components/N8nSimulator";
+import { workflowSimulations } from "@/data/workflowSimulations";
 
 let container: HTMLDivElement;
 let root: Root | undefined;
 const originalMatchMedia = window.matchMedia;
+
+const workflowNames = [
+  "Slack reporting pipeline",
+  "Instagram Reels outlier detection",
+  "AI customer-support triage",
+  "AI lead qualification and CRM routing",
+  "AI email classification and auto-response",
+];
 
 const renderSimulator = () => {
   container = document.createElement("div");
@@ -28,7 +37,25 @@ const click = (element: HTMLElement) => {
   });
 };
 
+const goToWorkflow = (index: number) => {
+  for (let step = 0; step < index; step += 1) click(byLabel("Next workflow"));
+};
+
 const currentSlideName = () => container.querySelector("h2")?.textContent;
+
+const swipe = (startX: number, endX: number) => {
+  const simulator = byLabel<HTMLElement>("Interactive n8n Workflow Simulator");
+  const pointerEvent = (type: "pointerdown" | "pointerup", clientX: number) => {
+    const event = new MouseEvent(type, { bubbles: true, clientX, clientY: 200 });
+    Object.defineProperty(event, "pointerId", { value: 1 });
+    return event;
+  };
+
+  act(() => {
+    simulator.dispatchEvent(pointerEvent("pointerdown", startX));
+    simulator.dispatchEvent(pointerEvent("pointerup", endX));
+  });
+};
 
 const mockReducedMotion = () => {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
@@ -58,8 +85,8 @@ const incomingSourcesOf = (nodeId: string) =>
     .filter(Boolean);
 
 const incomingRelationshipsOf = (nodeId: string) =>
-  [...
-    container.querySelectorAll<HTMLElement>(
+  [
+    ...container.querySelectorAll<HTMLElement>(
       `[data-testid="workflow-mobile-graph"] [data-mobile-node-id="${nodeId}"] [data-mobile-edge-id]`,
     ),
   ].map((relationship) => ({
@@ -79,42 +106,58 @@ describe("N8nSimulator", () => {
     vi.useRealTimers();
   });
 
-  it("navigates directly with five numbered indicators", () => {
+  it("uses only previous and next controls and reaches all five workflows", () => {
     renderSimulator();
 
-    expect(container.querySelectorAll('[aria-label^="Show workflow "]')).toHaveLength(5);
-    expect(currentSlideName()).toBe("Slack reporting pipeline");
+    expect(container.querySelectorAll('[aria-label^="Show workflow "]')).toHaveLength(0);
+    expect(container.querySelector('[aria-label="Choose a workflow"]')).not.toBeInTheDocument();
+    expect(container.querySelectorAll("[aria-current], [aria-pressed], [role=tab]")).toHaveLength(0);
+    expect(container.querySelectorAll('[aria-label="Previous workflow"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[aria-label="Next workflow"]')).toHaveLength(1);
 
-    const third = byLabel<HTMLButtonElement>("Show workflow 3: AI customer-support triage");
-    click(third);
-    expect(currentSlideName()).toBe("AI customer-support triage");
-    expect(third).toHaveAttribute("aria-current", "true");
-  });
-
-  it("wraps previous and next navigation", () => {
-    renderSimulator();
-
-    click(byLabel("Previous workflow"));
-    expect(currentSlideName()).toBe("AI email classification and auto-response");
+    workflowNames.forEach((name, index) => {
+      expect(currentSlideName()).toBe(name);
+      expect(container.querySelector('[data-testid="workflow-position"]')).toHaveTextContent(
+        `${index + 1} / 5`,
+      );
+      if (index < workflowNames.length - 1) click(byLabel("Next workflow"));
+    });
 
     click(byLabel("Next workflow"));
-    expect(currentSlideName()).toBe("Slack reporting pipeline");
+    expect(currentSlideName()).toBe(workflowNames[0]);
+    expect(container.querySelector('[data-testid="workflow-position"]')).toHaveTextContent("1 / 5");
   });
 
-  it("supports left and right arrow keys while focused", () => {
+  it("wraps button and keyboard navigation", () => {
     renderSimulator();
     const simulator = byLabel<HTMLElement>("Interactive n8n Workflow Simulator");
+
+    click(byLabel("Previous workflow"));
+    expect(currentSlideName()).toBe(workflowNames[4]);
 
     simulator.focus();
     act(() => {
       simulator.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
     });
-    expect(currentSlideName()).toBe("Instagram Reels outlier detection");
+    expect(currentSlideName()).toBe(workflowNames[0]);
 
     act(() => {
       simulator.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
     });
-    expect(currentSlideName()).toBe("Slack reporting pipeline");
+    expect(currentSlideName()).toBe(workflowNames[4]);
+  });
+
+  it("supports horizontal swipe navigation and wrapping", () => {
+    renderSimulator();
+
+    swipe(280, 100);
+    expect(currentSlideName()).toBe(workflowNames[1]);
+
+    swipe(100, 280);
+    expect(currentSlideName()).toBe(workflowNames[0]);
+
+    swipe(100, 280);
+    expect(currentSlideName()).toBe(workflowNames[4]);
   });
 
   it("announces run progress and completion", () => {
@@ -159,15 +202,15 @@ describe("N8nSimulator", () => {
 
     expect(mobileLevelOf("slack")).toBe(mobileLevelOf("sheets"));
 
-    click(byLabel("Show workflow 2: Instagram Reels outlier detection"));
+    goToWorkflow(1);
     expect(mobileLevelOf("telegram")).toBeLessThan(mobileLevelOf("reel-log"));
     expect(mobileLevelOf("telegram")).toBe(mobileLevelOf("no-alert"));
 
-    click(byLabel("Show workflow 3: AI customer-support triage"));
+    click(byLabel("Next workflow"));
     expect(mobileLevelOf("slack")).toBe(mobileLevelOf("sheets"));
     expect(mobileLevelOf("sheets")).toBe(mobileLevelOf("ack"));
 
-    click(byLabel("Show workflow 4: AI lead qualification and CRM routing"));
+    click(byLabel("Next workflow"));
     expect(mobileLevelOf("sales-alert")).toBeLessThan(mobileLevelOf("crm-assign"));
     expect(mobileLevelOf("crm-assign")).toBeLessThan(mobileLevelOf("persist"));
     expect(mobileLevelOf("sales-alert")).toBe(mobileLevelOf("nurture"));
@@ -176,28 +219,28 @@ describe("N8nSimulator", () => {
   it("renders only actual incoming mobile relationships", () => {
     renderSimulator();
 
-    click(byLabel("Show workflow 2: Instagram Reels outlier detection"));
+    goToWorkflow(1);
     expect(incomingSourcesOf("reel-log")).toEqual(["telegram"]);
     expect(incomingRelationshipsOf("reel-log")).toEqual([
-      { source: "telegram", target: "reel-log", text: "From: Telegram alert · STORE" },
+      { source: "telegram", target: "reel-log", text: "From: Telegram — Send Message · STORE" },
     ]);
 
-    click(byLabel("Show workflow 3: AI customer-support triage"));
+    click(byLabel("Next workflow"));
     expect(incomingSourcesOf("merge")).toEqual(["gmail", "web-form"]);
     expect(incomingRelationshipsOf("merge")).toEqual([
-      { source: "gmail", target: "merge", text: "From: Gmail trigger · EMAIL" },
-      { source: "web-form", target: "merge", text: "From: Web form trigger · FORM" },
+      { source: "gmail", target: "merge", text: "From: Gmail Trigger · EMAIL" },
+      { source: "web-form", target: "merge", text: "From: Form Trigger · FORM" },
     ]);
 
-    click(byLabel("Show workflow 4: AI lead qualification and CRM routing"));
+    click(byLabel("Next workflow"));
     expect(incomingSourcesOf("crm-assign")).toEqual(["sales-alert"]);
     expect(incomingRelationshipsOf("crm-assign")).toEqual([
-      { source: "sales-alert", target: "crm-assign", text: "From: Sales alert · ASSIGN" },
+      { source: "sales-alert", target: "crm-assign", text: "From: Slack — Notify Sales · ASSIGN" },
     ]);
     expect(incomingSourcesOf("persist")).toEqual(["crm-assign", "nurture"]);
     expect(incomingRelationshipsOf("persist")).toEqual([
-      { source: "crm-assign", target: "persist", text: "From: CRM assignment · ALL" },
-      { source: "nurture", target: "persist", text: "From: Nurture + status · ALL" },
+      { source: "crm-assign", target: "persist", text: "From: HubSpot — Assign Owner · ALL" },
+      { source: "nurture", target: "persist", text: "From: Gmail — Nurture Reply · ALL" },
     ]);
   });
 
@@ -225,5 +268,127 @@ describe("N8nSimulator", () => {
 
     expect(byLabel("Interactive n8n Workflow Simulator")).toHaveAttribute("data-reduced-motion", "true");
     expect(container.querySelector('[data-transition="none"]')).toBeInTheDocument();
+  });
+});
+
+describe("workflow simulation copy", () => {
+  const nodes = workflowSimulations.flatMap((workflow) => workflow.nodes);
+
+  it("uses concise node names, operations, and outputs", () => {
+    for (const node of nodes) {
+      expect(node.label.length, `${node.id} label: ${node.label}`).toBeLessThanOrEqual(28);
+      expect(node.detail.length, `${node.id} detail: ${node.detail}`).toBeLessThanOrEqual(30);
+      expect(node.result.length, `${node.id} result: ${node.result}`).toBeLessThanOrEqual(20);
+    }
+  });
+
+  it("uses the approved n8n integration and action names", () => {
+    expect(workflowSimulations.map((workflow) => workflow.nodes.map((node) => node.label))).toEqual([
+      [
+        "Schedule Trigger",
+        "HTTP Request — Apify",
+        "Code — Normalize Records",
+        "OpenAI — Generate Digest",
+        "Slack — Send Message",
+        "Google Sheets — Append Row",
+      ],
+      [
+        "Schedule Trigger",
+        "Google Sheets — Get Rows",
+        "Loop Over Items",
+        "HTTP Request — SocialCrawl",
+        "Code — Calculate Median",
+        "IF — Outlier ≥ 3×",
+        "Telegram — Send Message",
+        "Google Sheets — Append Row",
+        "No Operation",
+      ],
+      [
+        "Gmail Trigger",
+        "Form Trigger",
+        "Merge",
+        "Edit Fields — Normalize",
+        "OpenAI — Classify Ticket",
+        "Switch — Route by Urgency",
+        "Slack — Send Alert",
+        "Google Sheets — Append Row",
+        "Gmail — Send Reply",
+      ],
+      [
+        "Webhook",
+        "IF — Validate Fields",
+        "OpenAI — Score Lead",
+        "IF — Score ≥ 80",
+        "Slack — Notify Sales",
+        "HubSpot — Assign Owner",
+        "Gmail — Nurture Reply",
+        "Airtable — Create Record",
+      ],
+      [
+        "Gmail Trigger",
+        "Edit Fields — Sanitize",
+        "OpenAI — Classify Email",
+        "Switch — Route Intent",
+        "Gmail — Label Sponsorship",
+        "Gmail — Label Collaboration",
+        "Gmail — Label Business",
+        "Gmail — Label Other",
+        "Slack — Notify Team",
+        "Gmail — Send Reply",
+      ],
+    ]);
+  });
+
+  it("removes the former marketing-style node names and keeps branch labels compact", () => {
+    const oldNodeNames = [
+      "Daily schedule",
+      "Apify + sources",
+      "Normalize + dedupe",
+      "AI digest",
+      "Slack channel",
+      "Sheets audit log",
+      "Run schedule",
+      "Sheets account list",
+      "Loop + rate delay",
+      "SocialCrawl API",
+      "Median + outlier code",
+      "IF score ≥ 3×",
+      "Telegram alert",
+      "Durable Reel-ID log",
+      "Complete quietly",
+      "Gmail trigger",
+      "Web form trigger",
+      "Merge channels",
+      "Normalize ticket",
+      "AI classification",
+      "Conditional router",
+      "Slack escalation",
+      "Sheets ticket log",
+      "Customer acknowledgement",
+      "Form + webhook",
+      "Validate lead",
+      "AI enrich + score",
+      "IF score ≥ 80",
+      "Sales alert",
+      "CRM assignment",
+      "Nurture + status",
+      "Airtable / CRM record",
+      "Extract + sanitize",
+      "Intent switch",
+      "Sponsorship label",
+      "Collaboration label",
+      "Business label",
+      "Other label",
+      "Slack notification",
+      "Auto acknowledgement",
+    ];
+    const labels = new Set(nodes.map((node) => node.label));
+
+    for (const oldName of oldNodeNames) expect(labels.has(oldName), oldName).toBe(false);
+    for (const workflow of workflowSimulations) {
+      for (const edge of workflow.edges) {
+        if (edge.label) expect(edge.label.length, edge.label).toBeLessThanOrEqual(12);
+      }
+    }
   });
 });
