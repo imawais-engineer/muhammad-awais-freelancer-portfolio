@@ -49,7 +49,7 @@ const SiteHeader = () => {
           Muhammad Awais
         </Link>
 
-        <div className="hidden items-center gap-5 md:flex lg:gap-6">
+        <div className="hidden items-center gap-5 lg:flex lg:gap-6">
           <nav aria-label="Primary" className="flex items-center gap-5 lg:gap-6">
             {navItems.map((item) => (
               <Link
@@ -76,14 +76,14 @@ const SiteHeader = () => {
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
-          className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground md:hidden"
+          className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground lg:hidden"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-panel-border md:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-panel-border lg:hidden">
           <div className="container flex flex-col gap-1 py-3 pb-4">
             {navItems.map((item) => (
               <Link

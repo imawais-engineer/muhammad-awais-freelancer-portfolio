@@ -1,5 +1,4 @@
 import {
-  WORKFLOW_CANVAS,
   WORKFLOW_MIN_EDGE_GAP,
   getTopologicalLevels,
   workflowSimulations,
@@ -61,30 +60,48 @@ describe("workflow simulation graphs", () => {
       levels.flatMap((level, rank) => level.map((node) => [node.id, rank] as const)),
     );
 
-    for (const edge of workflow.edges) {
+    for (const edge of workflow.edges.filter((edge) => !edge.loopBack)) {
       expect(rankById.get(edge.target), edge.id).toBeGreaterThan(rankById.get(edge.source)!);
+    }
+
+    for (const edge of workflow.edges.filter((edge) => edge.loopBack)) {
+      expect(rankById.get(edge.target), edge.id).toBeLessThan(rankById.get(edge.source)!);
     }
   });
 
-  it("rejects cycles instead of producing invalid mobile ranks", () => {
+  it("rejects accidental cycles and accepts only loop-backs that close a forward path", () => {
     const nodes = workflowSimulations[0].nodes.slice(0, 2);
     expect(() =>
       getTopologicalLevels(nodes, [
         { id: "forward", source: nodes[0].id, target: nodes[1].id },
         { id: "back", source: nodes[1].id, target: nodes[0].id },
       ]),
-    ).toThrow("must be acyclic");
+    ).toThrow("unflagged cycle");
+
+    expect(() =>
+      getTopologicalLevels(nodes, [
+        { id: "forward", source: nodes[0].id, target: nodes[1].id },
+        { id: "back", source: nodes[1].id, target: nodes[0].id, loopBack: true },
+      ]),
+    ).not.toThrow();
+
+    expect(() =>
+      getTopologicalLevels(nodes, [
+        { id: "invalid-return", source: nodes[0].id, target: nodes[1].id, loopBack: true },
+      ]),
+    ).toThrow("must return to an ancestor");
   });
 
   it.each(workflowSimulations)("keeps $id desktop nodes in bounds without overlap", (workflow) => {
+    const canvas = workflow.canvas;
     for (const node of workflow.nodes) {
       expect(node.position.x, `${node.id} left`).toBeGreaterThanOrEqual(0);
       expect(node.position.y, `${node.id} top`).toBeGreaterThanOrEqual(0);
-      expect(node.position.x + WORKFLOW_CANVAS.nodeWidth, `${node.id} right`).toBeLessThanOrEqual(
-        WORKFLOW_CANVAS.width,
+      expect(node.position.x + canvas.nodeWidth, `${node.id} right`).toBeLessThanOrEqual(
+        canvas.width,
       );
-      expect(node.position.y + WORKFLOW_CANVAS.nodeHeight, `${node.id} bottom`).toBeLessThanOrEqual(
-        WORKFLOW_CANVAS.height,
+      expect(node.position.y + canvas.nodeHeight, `${node.id} bottom`).toBeLessThanOrEqual(
+        canvas.height,
       );
     }
 
@@ -92,21 +109,74 @@ describe("workflow simulation graphs", () => {
       const first = workflow.nodes[firstIndex];
       for (const second of workflow.nodes.slice(firstIndex + 1)) {
         const separated =
-          first.position.x + WORKFLOW_CANVAS.nodeWidth <= second.position.x ||
-          second.position.x + WORKFLOW_CANVAS.nodeWidth <= first.position.x ||
-          first.position.y + WORKFLOW_CANVAS.nodeHeight <= second.position.y ||
-          second.position.y + WORKFLOW_CANVAS.nodeHeight <= first.position.y;
+          first.position.x + canvas.nodeWidth <= second.position.x ||
+          second.position.x + canvas.nodeWidth <= first.position.x ||
+          first.position.y + canvas.nodeHeight <= second.position.y ||
+          second.position.y + canvas.nodeHeight <= first.position.y;
         expect(separated, `${first.id} overlaps ${second.id}`).toBe(true);
       }
     }
   });
 
-  it.each(workflowSimulations)("gives every $id desktop edge a visible left-to-right gap", (workflow) => {
+  it.each(workflowSimulations)("gives every $id forward desktop edge a visible left-to-right gap", (workflow) => {
     const nodeById = new Map(workflow.nodes.map((node) => [node.id, node]));
-    for (const edge of workflow.edges) {
-      const sourceRight = nodeById.get(edge.source)!.position.x + WORKFLOW_CANVAS.nodeWidth;
+    for (const edge of workflow.edges.filter((candidate) => !candidate.loopBack)) {
+      const sourceRight = nodeById.get(edge.source)!.position.x + workflow.canvas.nodeWidth;
       const targetLeft = nodeById.get(edge.target)!.position.x;
       expect(targetLeft, edge.id).toBeGreaterThanOrEqual(sourceRight + WORKFLOW_MIN_EDGE_GAP);
+    }
+  });
+
+  it("models the Reels loop, rate limit, done output, and representative iteration", () => {
+    const workflow = workflowSimulations.find(({ id }) => id === "reels-outliers")!;
+    expect(workflow.nodes.find(({ id }) => id === "wait")?.label).toBe("Wait — Rate Limit");
+    expect(workflow.edges).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ source: "loop", target: "wait", label: "LOOP" }),
+        expect.objectContaining({ source: "loop", target: "loop-complete", label: "DONE", doneBranch: true }),
+        expect.objectContaining({ source: "reel-log", target: "loop", loopBack: true }),
+        expect.objectContaining({ source: "no-alert", target: "loop", loopBack: true }),
+      ]),
+    );
+    expect(workflow.execution.at(-1)).toEqual(
+      expect.objectContaining({ nodeIds: ["loop"], edgeIds: ["log-next-item"] }),
+    );
+    expect(workflow.completion).toContain("Representative account processed");
+  });
+
+  it("models support channels as independent alternative triggers", () => {
+    const workflow = workflowSimulations.find(({ id }) => id === "support-triage")!;
+    expect(workflow.nodes.some(({ label }) => label === "Merge")).toBe(false);
+    expect(workflow.edges).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ source: "gmail", target: "normalize" }),
+        expect.objectContaining({ source: "web-form", target: "normalize" }),
+      ]),
+    );
+    expect(workflow.execution[0].nodeIds).toEqual(["gmail"]);
+    expect(workflow.execution[1].edgeIds).toEqual(["gmail-normalize"]);
+    expect(workflow.execution.flatMap(({ nodeIds }) => nodeIds)).not.toContain("web-form");
+  });
+
+  it("assigns explicit n8n-style tags instead of deriving IF from visual type", () => {
+    const tagsByLabel = new Map(
+      workflowSimulations.flatMap((workflow) =>
+        workflow.nodes.map((node) => [node.label, node.tag] as const),
+      ),
+    );
+
+    expect(tagsByLabel.get("Code — Normalize Records")).toBe("CODE");
+    expect(tagsByLabel.get("Loop Over Items")).toBe("LOOP");
+    expect(tagsByLabel.get("Wait — Rate Limit")).toBe("WAIT");
+    expect(tagsByLabel.get("Switch — Route by Urgency")).toBe("SWITCH");
+    expect(tagsByLabel.get("Edit Fields — Normalize")).toBe("SET");
+    expect(tagsByLabel.get("IF — Outlier ≥ 3×")).toBe("IF");
+
+    for (const node of workflowSimulations.flatMap((workflow) => workflow.nodes)) {
+      if (/^(Code|Loop Over Items|Switch|Merge)/.test(node.label)) {
+        expect(node.tag, node.label).not.toBe("IF");
+      }
+      expect(node.tag.length, node.label).toBeLessThanOrEqual(8);
     }
   });
 
