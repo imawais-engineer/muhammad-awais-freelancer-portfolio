@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const navItems = [
   { label: "Work", to: "/#work", hash: "#work" },
+  { label: "Projects", to: "/projects" },
   { label: "Services", to: "/services" },
   { label: "Process", to: "/#process", hash: "#process" },
   { label: "About", to: "/about" },
