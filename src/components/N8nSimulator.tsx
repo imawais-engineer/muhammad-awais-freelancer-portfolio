@@ -125,7 +125,7 @@ function WorkflowNodeCard({
         </span>
         <div className="min-w-0">
           <div className="flex items-start justify-between gap-1.5">
-            <h3 className="text-[0.69rem] font-semibold leading-tight text-white sm:text-xs">
+            <h3 className="min-w-0 break-words text-[0.69rem] font-semibold leading-tight text-white sm:text-xs">
               {node.label}
             </h3>
             <span className="shrink-0 font-mono text-[0.5rem] font-bold tracking-wider text-muted-foreground">
@@ -163,7 +163,7 @@ function DesktopGraph({
 
   return (
     <div
-      className="relative hidden overflow-hidden rounded-xl border border-white/[0.07] bg-[#070910] lg:block"
+      className="relative hidden overflow-hidden rounded-xl border border-white/[0.07] bg-[#070910] xl:block"
       style={{ aspectRatio: `${WORKFLOW_CANVAS.width} / ${WORKFLOW_CANVAS.height}` }}
       data-testid="workflow-desktop-graph"
     >
@@ -268,7 +268,7 @@ function MobileGraph({
 
   return (
     <div
-      className="rounded-xl border border-white/[0.07] bg-[#070910] p-3 lg:hidden"
+      className="rounded-xl border border-white/[0.07] bg-[#070910] p-3 xl:hidden"
       data-testid="workflow-mobile-graph"
     >
       <div className="space-y-3">

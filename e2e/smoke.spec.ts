@@ -59,6 +59,41 @@ test("homepage mobile hero leads with the value proposition and primary CTA", as
   expect(primaryCta!.height).toBeGreaterThanOrEqual(44);
 });
 
+test("homepage workflow simulator supports carousel and simulation interactions", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const consoleErrors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+
+  await page.goto("/", { waitUntil: "networkidle" });
+  const simulator = page.getByRole("region", { name: "Interactive n8n Workflow Simulator" });
+  const indicators = simulator.locator('[aria-label^="Show workflow "]');
+  await expect(indicators).toHaveCount(5);
+
+  await simulator.getByRole("button", { name: "Show workflow 3: AI customer-support triage" }).click();
+  await expect(simulator.getByRole("heading", { level: 2 })).toHaveText("AI customer-support triage");
+
+  await simulator.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(simulator.getByRole("heading", { level: 2 })).toHaveText("AI lead qualification and CRM routing");
+
+  await simulator.dispatchEvent("pointerdown", { pointerId: 1, clientX: 330, clientY: 420 });
+  await simulator.dispatchEvent("pointerup", { pointerId: 1, clientX: 110, clientY: 426 });
+  await expect(simulator.getByRole("heading", { level: 2 })).toHaveText(
+    "AI email classification and auto-response",
+  );
+
+  const runButton = simulator.getByRole("button", { name: "Run simulation" });
+  await expect(runButton).toHaveCSS("min-height", "44px");
+  await runButton.click();
+  await expect(simulator.getByRole("button", { name: "Simulation running" })).toBeDisabled();
+  await expect(simulator.getByRole("status")).toContainText("Simulation complete", { timeout: 6_000 });
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  expect(consoleErrors).toEqual([]);
+});
+
 test("local static server returns the branded noindex 404 for unknown paths", async ({ page }) => {
   const response = await page.goto("/definitely-not-a-route", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(404);

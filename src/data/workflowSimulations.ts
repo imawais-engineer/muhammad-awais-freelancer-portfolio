@@ -41,9 +41,9 @@ export interface WorkflowSimulation {
 
 export const WORKFLOW_CANVAS = {
   width: 1160,
-  height: 500,
-  nodeWidth: 168,
-  nodeHeight: 116,
+  height: 560,
+  nodeWidth: 154,
+  nodeHeight: 132,
 } as const;
 
 const slackReporting: WorkflowSimulation = {
@@ -200,10 +200,10 @@ const emailClassification: WorkflowSimulation = {
     { id: "sanitize", label: "Extract + sanitize", type: "action", detail: "Cleans content and metadata", result: "Safe text prepared", position: { x: 174, y: 206 } },
     { id: "classify", label: "AI classification", type: "ai", detail: "Detects intent and value", result: "Business selected", position: { x: 336, y: 206 } },
     { id: "switch", label: "Intent switch", type: "logic", detail: "Routes one of four classes", result: "Business route", position: { x: 498, y: 206 } },
-    { id: "sponsorship", label: "Sponsorship label", type: "output", detail: "Applies Gmail label", result: "Label applied", position: { x: 674, y: 22 } },
-    { id: "collaboration", label: "Collaboration label", type: "output", detail: "Applies Gmail label", result: "Label applied", position: { x: 674, y: 142 } },
-    { id: "business", label: "Business label", type: "output", detail: "Applies Gmail label", result: "Label applied", position: { x: 674, y: 262 } },
-    { id: "other", label: "Other label", type: "output", detail: "Applies Gmail label", result: "Label applied", position: { x: 674, y: 382 } },
+    { id: "sponsorship", label: "Sponsorship label", type: "output", detail: "Applies Gmail label", result: "Label applied", position: { x: 674, y: 15 } },
+    { id: "collaboration", label: "Collaboration label", type: "output", detail: "Applies Gmail label", result: "Label applied", position: { x: 674, y: 150 } },
+    { id: "business", label: "Business label", type: "output", detail: "Applies Gmail label", result: "Label applied", position: { x: 674, y: 285 } },
+    { id: "other", label: "Other label", type: "output", detail: "Applies Gmail label", result: "Label applied", position: { x: 674, y: 420 } },
     { id: "slack", label: "Slack notification", type: "output", detail: "Surfaces high-value mail", result: "Team notified", position: { x: 962, y: 104 } },
     { id: "ack", label: "Auto acknowledgement", type: "output", detail: "Sends an appropriate reply", result: "Reply prepared", position: { x: 962, y: 310 } },
   ],
