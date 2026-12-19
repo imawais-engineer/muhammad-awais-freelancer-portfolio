@@ -34,6 +34,7 @@ export const projectPublished: Record<string, string> = {
   "ai-lead-meeting-scheduling-zoho-gemini": "2026-08-20",
   "voice-ai-appointment-booking-elevenlabs-calcom": "2026-08-20",
   "instagram-reel-recreation-gemini-minimax": "2026-10-03",
+  "automated-business-kpi-analysis-growth-insights": "2026-10-13",
 };
 export const PROJECT_MODIFIED = "2026-12-19";
 
@@ -195,6 +196,10 @@ const staticRoutes: Record<string, RouteMeta> = {
 const projectRoutes: Record<string, RouteMeta> = Object.fromEntries(
   projects.map((p) => {
     const seo = projectSeo[p.slug];
+    const publishedDate = projectPublished[p.slug];
+    if (!publishedDate) {
+      throw new Error(`Missing explicit publication date for project: ${p.slug}`);
+    }
     return [
       `/projects/${p.slug}`,
       {
@@ -203,7 +208,7 @@ const projectRoutes: Record<string, RouteMeta> = Object.fromEntries(
         ogImage: `/og/projects/${p.slug}.jpg`,
         ogImageAlt: `${p.platform} workflow canvas for the ${p.name} automation — ${p.headlineResult}`,
         article: {
-          publishedTime: `${projectPublished[p.slug] ?? PROJECT_MODIFIED}T00:00:00Z`,
+          publishedTime: `${publishedDate}T00:00:00Z`,
           modifiedTime: `${PROJECT_MODIFIED}T00:00:00Z`,
           section: p.category,
           tags: [seo?.topic ?? p.category, ...p.tools],
