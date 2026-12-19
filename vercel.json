@@ -8,6 +8,31 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/projects/human-in-the-loop-proposal-swarm",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/privacy-first-sql-mcp-analyst",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/autonomous-cicd-code-reviewer",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/hierarchical-support-swarm",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/brand-governed-content-critic",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
       "source": "/(.*)",
       "has": [
         {

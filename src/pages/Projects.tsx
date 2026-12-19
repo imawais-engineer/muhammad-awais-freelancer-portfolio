@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
 
 import Seo from "@/components/Seo";
 import SiteHeader from "@/components/SiteHeader";
@@ -18,12 +17,8 @@ const Projects = () => {
   const filterBy = (list: typeof projects) =>
     active === "All" ? list : list.filter((p) => p.category === active);
 
-  const agenticProjects = useMemo(() => projects.filter((p) => p.category === "Agentic AI"), []);
   const filteredClient = useMemo(() => filterBy(clientProjects), [active]);
-  const filteredDemo = useMemo(
-    () => (active === "All" ? demoProjects.filter((p) => p.category !== "Agentic AI") : filterBy(demoProjects)),
-    [active],
-  );
+  const filteredDemo = useMemo(() => filterBy(demoProjects), [active]);
 
   const filters = ["All", ...projectCategories];
 
@@ -104,28 +99,8 @@ const Projects = () => {
           ))}
         </div>
 
-        {/* Flagship Agentic Architectures (Visible on "All" or "Agentic AI") */}
-        {(active === "All" || active === "Agentic AI") && agenticProjects.length > 0 && (
-          <section className="mt-14">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary animate-pulse" />
-              <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
-                Agentic Systems &amp; State Graphs
-              </p>
-            </div>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-              Autonomous architectures with deterministic governance
-            </h2>
-            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {agenticProjects.map((project) => (
-                <ProjectCard key={project.slug} project={project} />
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* Client Engagements */}
-        {active !== "Agentic AI" && filteredClient.length > 0 && (
+        {filteredClient.length > 0 && (
           <section className="mt-16">
             <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
               Real client engagements
@@ -142,7 +117,7 @@ const Projects = () => {
         )}
 
         {/* Other Demonstrations */}
-        {active !== "Agentic AI" && filteredDemo.length > 0 && (
+        {filteredDemo.length > 0 && (
           <section className="mt-16">
             <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
               Demonstration systems
@@ -158,7 +133,7 @@ const Projects = () => {
           </section>
         )}
 
-        {filteredClient.length === 0 && filteredDemo.length === 0 && (active !== "Agentic AI" && active !== "All") && (
+        {filteredClient.length === 0 && filteredDemo.length === 0 && active !== "All" && (
           <p className="mt-10 font-mono text-muted-foreground">No case studies in this category yet.</p>
         )}
       </main>
