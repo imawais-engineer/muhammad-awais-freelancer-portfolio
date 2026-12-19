@@ -116,15 +116,16 @@ function WorkflowNodeCard({
     <article
       data-node-id={node.id}
       data-node-state={state}
+      aria-label={`${node.label}. ${node.detail}. ${node.result}.`}
       className={`rounded-lg border bg-[#11141d]/95 shadow-lg transition-[border-color,background-color,box-shadow,transform] duration-300 ${
         state === "current"
           ? `border-emerald-400/80 bg-emerald-950/35 shadow-[0_0_20px_rgba(16,185,129,0.24)] ${animate ? "motion-safe:animate-pulse" : ""}`
           : state === "complete"
             ? "border-emerald-500/45 bg-emerald-950/15"
             : "border-white/10"
-      } ${compact ? "p-3" : "h-full p-2.5"}`}
+      } ${compact ? "p-3" : "h-full p-2"}`}
     >
-      <div className="flex items-start gap-2">
+      <div className="flex items-center justify-between gap-2">
         <span
           className={`flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md border ${presentation.className}`}
           aria-hidden="true"
@@ -135,27 +136,33 @@ function WorkflowNodeCard({
             <Icon className="h-3.5 w-3.5" />
           )}
         </span>
-        <div className="min-w-0">
-          <div className="flex items-start justify-between gap-1.5">
-            <h3 className="min-w-0 break-words text-[0.69rem] font-semibold leading-tight text-white sm:text-xs">
-              {node.label}
-            </h3>
-            <span className="shrink-0 font-mono text-[0.5rem] font-bold tracking-wider text-muted-foreground">
-              {presentation.tag}
-            </span>
-          </div>
-          <p className="mt-1 text-[0.58rem] leading-snug text-slate-400 sm:text-[0.625rem]">
-            {node.detail}
-          </p>
-          <p
-            className={`mt-1.5 font-mono text-[0.53rem] leading-tight ${
-              state === "idle" ? "text-slate-500" : "text-emerald-300"
-            }`}
-          >
-            {node.result}
-          </p>
-        </div>
+        <span className="shrink-0 font-mono text-[0.5625rem] font-bold tracking-wider text-muted-foreground">
+          {presentation.tag}
+        </span>
       </div>
+      <h3
+        data-node-name
+        className={`mt-1.5 break-words font-semibold leading-tight text-white ${
+          compact ? "text-sm" : "text-[0.7rem]"
+        }`}
+      >
+        {node.label}
+      </h3>
+      <p
+        data-node-detail
+        className={`mt-1 break-words leading-snug text-slate-400 ${
+          compact ? "text-xs" : "text-[0.625rem]"
+        }`}
+      >
+        {node.detail}
+      </p>
+      <p
+        className={`mt-1.5 break-words font-mono leading-tight ${
+          compact ? "text-[0.6875rem]" : "text-[0.5625rem]"
+        } ${state === "idle" ? "text-slate-500" : "text-emerald-300"}`}
+      >
+        {node.result}
+      </p>
     </article>
   );
 }
@@ -536,57 +543,17 @@ export default function N8nSimulator() {
     >
       <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[#ff6d5a]/10 blur-3xl" />
       <p id="workflow-simulator-instructions" className="sr-only">
-        Use the previous and next controls, numbered indicators, horizontal swipe, or left and right arrow keys to change workflows.
+        Use the previous and next controls, horizontal swipe, or left and right arrow keys to change workflows.
       </p>
 
-      <header className="relative flex flex-col gap-4 border-b border-panel-border pb-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <div className="flex items-center gap-2 font-mono text-[0.6875rem] font-bold uppercase tracking-wider text-[#ff806f]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Interactive n8n Workflow Simulator</span>
-          </div>
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            Visual examples only. No external services are called.
-          </p>
+      <header className="relative border-b border-panel-border pb-4">
+        <div className="flex items-center gap-2 font-mono text-[0.6875rem] font-bold uppercase tracking-wider text-[#ff806f]">
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Interactive n8n Workflow Simulator</span>
         </div>
-
-        <div className="flex items-center justify-between gap-0.5 sm:justify-end sm:gap-2">
-          <button
-            type="button"
-            onClick={previous}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-panel-border bg-panel/70 text-foreground transition-colors hover:border-primary/50 hover:text-primary"
-            aria-label="Previous workflow"
-          >
-            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <div className="flex items-center gap-0.5 sm:gap-1" aria-label="Choose a workflow">
-            {workflowSimulations.map((item, index) => (
-              <button
-                type="button"
-                key={item.id}
-                onClick={() => selectWorkflow(index)}
-                aria-label={`Show workflow ${index + 1}: ${item.name}`}
-                aria-current={selectedIndex === index ? "true" : undefined}
-                aria-pressed={selectedIndex === index}
-                className={`inline-flex h-11 min-w-11 items-center justify-center rounded-lg border font-mono text-xs font-bold transition-colors ${
-                  selectedIndex === index
-                    ? "border-[#ff6d5a]/70 bg-[#ff6d5a]/20 text-white"
-                    : "border-panel-border bg-panel/50 text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                }`}
-              >
-                {index + 1}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={next}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-panel-border bg-panel/70 text-foreground transition-colors hover:border-primary/50 hover:text-primary"
-            aria-label="Next workflow"
-          >
-            <ChevronRight className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
+        <p className="mt-1.5 text-xs text-muted-foreground">
+          Visual examples only. No external services are called.
+        </p>
       </header>
 
       <div
@@ -594,21 +561,53 @@ export default function N8nSimulator() {
         className={reduceMotion ? "relative py-4" : "relative py-4 motion-safe:animate-fade-up"}
         data-transition={reduceMotion ? "none" : "slide"}
       >
-        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.18em] text-primary">
+        <div className="mb-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-5">
+          <div className="min-w-0">
+            <p
+              className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.14em] text-primary sm:tracking-[0.18em]"
+              data-testid="workflow-position"
+            >
               {workflow.eyebrow} · {selectedIndex + 1} / {workflowSimulations.length}
             </p>
             <h2 id="workflow-slide-title" className="mt-1 text-base font-semibold text-white sm:text-lg">
               {workflow.name}
             </h2>
+            <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              {workflow.summary}
+            </p>
           </div>
-          <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-right">
-            {workflow.summary}
-          </p>
+
+          <nav
+            className="flex items-center justify-center gap-3 md:justify-end"
+            aria-label="Workflow navigation"
+          >
+            <button
+              type="button"
+              onClick={previous}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-panel-border bg-panel/70 text-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#090b11]"
+              aria-label="Previous workflow"
+              aria-controls="workflow-slide"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={next}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-panel-border bg-panel/70 text-foreground transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#090b11]"
+              aria-label="Next workflow"
+              aria-controls="workflow-slide"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </nav>
         </div>
 
-        <div role="group" aria-roledescription="slide" aria-labelledby="workflow-slide-title">
+        <div
+          id="workflow-slide"
+          role="group"
+          aria-roledescription="slide"
+          aria-labelledby="workflow-slide-title"
+        >
           <DesktopGraph
             nodes={workflow.nodes}
             edges={workflow.edges}
