@@ -34,11 +34,6 @@ export const projectPublished: Record<string, string> = {
   "ai-lead-meeting-scheduling-zoho-gemini": "2026-08-20",
   "voice-ai-appointment-booking-elevenlabs-calcom": "2026-08-20",
   "instagram-reel-recreation-gemini-minimax": "2026-10-03",
-  "human-in-the-loop-proposal-swarm": "2026-10-10",
-  "privacy-first-sql-mcp-analyst": "2026-10-11",
-  "autonomous-cicd-code-reviewer": "2026-10-12",
-  "hierarchical-support-swarm": "2026-10-12",
-  "brand-governed-content-critic": "2026-10-13",
 };
 export const PROJECT_MODIFIED = "2026-10-13";
 
@@ -50,11 +45,6 @@ const titleOverrides: Record<string, string> = {
   "/services/mcp-engineering": "Custom MCP Server Development | Muhammad Awais",
   "/services/full-stack-ai-apps": "AI Internal Tools & Next.js AI Apps | Muhammad Awais",
   "/services/hybrid-automation": "Zapier & Make to n8n Migration + Python | Muhammad Awais",
-  "/projects/human-in-the-loop-proposal-swarm": "Autonomous Proposal Swarm with Human-in-the-Loop Governance",
-  "/projects/privacy-first-sql-mcp-analyst": "Custom MCP Server for SQL: Private AI Data Analyst",
-  "/projects/autonomous-cicd-code-reviewer": "Autonomous CI/CD Code Reviewer & Refactoring Harness",
-  "/projects/hierarchical-support-swarm": "Hierarchical L1/L2 Customer Support Swarm Orchestrator",
-  "/projects/brand-governed-content-critic": "Brand-Governed AI Content Engine with Critic Loop",
   "/projects/linkedin-job-search-automation-openai-telegram": "LinkedIn Job Search Automation with OpenAI & Telegram",
   "/projects/slack-reporting-pipeline-apify-n8n": "Apify + n8n Slack Reporting Automation (Case Study)",
   "/projects/instagram-reels-outlier-telegram-n8n": "Instagram Reels Analytics with n8n & Telegram Alerts",
