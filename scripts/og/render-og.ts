@@ -100,11 +100,11 @@ try {
     await page.waitForTimeout(100);
     await mkdir(dirname(job.path), { recursive: true });
     let quality = 88;
-    do {
+    for (const candidate of [88, 84, 80, 76, 72, 68]) {
+      quality = candidate;
       await page.screenshot({ path: job.path, type: "jpeg", quality });
-      if ((await stat(job.path)).size <= hardMaxBytes || quality <= 68) break;
-      quality -= 4;
-    } while (true);
+      if ((await stat(job.path)).size <= hardMaxBytes) break;
+    }
     if (job.comment) await addComment(job.path, job.comment);
     const bytes = (await stat(job.path)).size;
     if (bytes > hardMaxBytes) throw new Error(`${job.path} is ${bytes} bytes; max is ${hardMaxBytes}`);

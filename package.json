@@ -10,6 +10,8 @@
     "build:dev": "vite build --mode development",
     "postbuild:dev": "npx --yes tsx scripts/prerender-head.ts",
     "lint": "eslint .",
+    "pretest:e2e": "npm run build",
+    "test:e2e": "playwright test",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
