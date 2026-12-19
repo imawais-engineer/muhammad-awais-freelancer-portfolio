@@ -13,6 +13,60 @@ const routes = [
   "/media-kit",
 ];
 
+const workflowEdges = [
+  [
+    ["schedule-apify", "schedule", "apify"],
+    ["apify-normalize", "apify", "normalize"],
+    ["normalize-digest", "normalize", "digest"],
+    ["digest-slack", "digest", "slack"],
+    ["digest-sheets", "digest", "sheets"],
+  ],
+  [
+    ["schedule-accounts", "schedule", "accounts"],
+    ["accounts-loop", "accounts", "loop"],
+    ["loop-api", "loop", "social-api"],
+    ["api-code", "social-api", "outlier-code"],
+    ["code-threshold", "outlier-code", "threshold"],
+    ["threshold-telegram", "threshold", "telegram"],
+    ["telegram-log", "telegram", "reel-log"],
+    ["threshold-no-alert", "threshold", "no-alert"],
+  ],
+  [
+    ["gmail-merge", "gmail", "merge"],
+    ["form-merge", "web-form", "merge"],
+    ["merge-normalize", "merge", "normalize"],
+    ["normalize-classify", "normalize", "classify"],
+    ["classify-route", "classify", "route"],
+    ["route-slack", "route", "slack"],
+    ["route-sheets", "route", "sheets"],
+    ["route-ack", "route", "ack"],
+  ],
+  [
+    ["webhook-validate", "webhook", "validate"],
+    ["validate-score", "validate", "score"],
+    ["score-threshold", "score", "threshold"],
+    ["threshold-alert", "threshold", "sales-alert"],
+    ["alert-assign", "sales-alert", "crm-assign"],
+    ["assign-persist", "crm-assign", "persist"],
+    ["threshold-nurture", "threshold", "nurture"],
+    ["nurture-persist", "nurture", "persist"],
+  ],
+  [
+    ["gmail-sanitize", "gmail", "sanitize"],
+    ["sanitize-classify", "sanitize", "classify"],
+    ["classify-switch", "classify", "switch"],
+    ["switch-sponsorship", "switch", "sponsorship"],
+    ["switch-collaboration", "switch", "collaboration"],
+    ["switch-business", "switch", "business"],
+    ["switch-other", "switch", "other"],
+    ["sponsorship-slack", "sponsorship", "slack"],
+    ["business-slack", "business", "slack"],
+    ["sponsorship-ack", "sponsorship", "ack"],
+    ["collaboration-ack", "collaboration", "ack"],
+    ["business-ack", "business", "ack"],
+  ],
+].map((edges) => edges.map(([id, source, target]) => ({ id, source, target })));
+
 for (const path of routes) {
   test(`${path} renders through the local static server without browser or first-party request errors`, async ({ page, baseURL }) => {
     const consoleErrors: string[] = [];
@@ -77,15 +131,43 @@ test("homepage workflow simulator supports carousel and simulation interactions"
         .locator(`[data-testid="workflow-mobile-graph"] [data-mobile-node-id="${nodeId}"]`)
         .getAttribute("data-mobile-node-level"),
     );
+  const incomingRelationshipsOf = async (nodeId: string) => {
+    const node = simulator.locator(
+      `[data-testid="workflow-mobile-graph"] [data-mobile-node-id="${nodeId}"]`,
+    );
+    return {
+      sources: (await node.getAttribute("data-incoming-sources"))?.split(",").filter(Boolean) ?? [],
+      relationships: await node.locator("[data-mobile-edge-id]").evaluateAll((elements) =>
+        elements.map((element) => ({
+          source: (element as HTMLElement).dataset.edgeSource,
+          target: (element as HTMLElement).dataset.edgeTarget,
+          text: element.textContent?.replace(/\s+/g, " ").trim(),
+        })),
+      ),
+    };
+  };
 
   await simulator
     .getByRole("button", { name: "Show workflow 2: Instagram Reels outlier detection" })
     .click();
   expect(await levelOf("telegram")).toBeLessThan(await levelOf("reel-log"));
   expect(await levelOf("telegram")).toBe(await levelOf("no-alert"));
+  expect(await incomingRelationshipsOf("reel-log")).toEqual({
+    sources: ["telegram"],
+    relationships: [
+      { source: "telegram", target: "reel-log", text: "From: Telegram alert · STORE" },
+    ],
+  });
 
   await simulator.getByRole("button", { name: "Show workflow 3: AI customer-support triage" }).click();
   await expect(simulator.getByRole("heading", { level: 2 })).toHaveText("AI customer-support triage");
+  expect(await incomingRelationshipsOf("merge")).toEqual({
+    sources: ["gmail", "web-form"],
+    relationships: [
+      { source: "gmail", target: "merge", text: "From: Gmail trigger · EMAIL" },
+      { source: "web-form", target: "merge", text: "From: Web form trigger · FORM" },
+    ],
+  });
 
   await simulator.focus();
   await page.keyboard.press("ArrowRight");
@@ -93,6 +175,19 @@ test("homepage workflow simulator supports carousel and simulation interactions"
   expect(await levelOf("sales-alert")).toBeLessThan(await levelOf("crm-assign"));
   expect(await levelOf("crm-assign")).toBeLessThan(await levelOf("persist"));
   expect(await levelOf("sales-alert")).toBe(await levelOf("nurture"));
+  expect(await incomingRelationshipsOf("crm-assign")).toEqual({
+    sources: ["sales-alert"],
+    relationships: [
+      { source: "sales-alert", target: "crm-assign", text: "From: Sales alert · ASSIGN" },
+    ],
+  });
+  expect(await incomingRelationshipsOf("persist")).toEqual({
+    sources: ["crm-assign", "nurture"],
+    relationships: [
+      { source: "crm-assign", target: "persist", text: "From: CRM assignment · ALL" },
+      { source: "nurture", target: "persist", text: "From: Nurture + status · ALL" },
+    ],
+  });
 
   await simulator.dispatchEvent("pointerdown", { pointerId: 1, clientX: 330, clientY: 420 });
   await simulator.dispatchEvent("pointerup", { pointerId: 1, clientX: 110, clientY: 426 });
@@ -133,15 +228,36 @@ test("desktop workflow graphs keep every card visible and every edge rendered", 
         id: node.dataset.nodeId!,
         rect: node.getBoundingClientRect().toJSON(),
       }));
-      const paths = [...element.querySelectorAll<SVGPathElement>("[data-edge-id] > path")].map(
-        (path) => path.getAttribute("d"),
-      );
-      return { graphRect: graphRect.toJSON(), nodes, paths };
+      const edges = [...element.querySelectorAll<SVGGElement>("[data-edge-id]")].map((group) => {
+        const path = group.querySelector<SVGPathElement>(":scope > path")!;
+        const d = path.getAttribute("d") ?? "";
+        return {
+          id: group.dataset.edgeId!,
+          source: group.dataset.edgeSource!,
+          target: group.dataset.edgeTarget!,
+          d,
+          coordinates: (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number),
+        };
+      });
+      return { graphRect: graphRect.toJSON(), nodes, edges };
     });
 
     expect(geometry.nodes.length).toBeGreaterThan(0);
-    expect(geometry.paths.length).toBeGreaterThan(0);
-    expect(geometry.paths.every((path) => Boolean(path?.startsWith("M ")))).toBe(true);
+    expect(geometry.edges.map(({ id, source, target }) => ({ id, source, target }))).toEqual(
+      workflowEdges[workflowIndex],
+    );
+
+    for (const edge of geometry.edges) {
+      expect(edge.d, `${edge.id} path`).toMatch(/^M /);
+      expect(edge.coordinates, `${edge.id} path coordinates`).toHaveLength(8);
+      const [startX, , firstControlX, , secondControlX, , endX] = edge.coordinates;
+      expect(endX - startX, `${edge.id} visible horizontal gap`).toBeGreaterThanOrEqual(8);
+      expect(firstControlX, `${edge.id} first control doubles back`).toBeGreaterThan(startX);
+      expect(secondControlX, `${edge.id} control points cross`).toBeGreaterThanOrEqual(
+        firstControlX,
+      );
+      expect(endX, `${edge.id} final segment doubles back`).toBeGreaterThan(secondControlX);
+    }
 
     for (const node of geometry.nodes) {
       expect(node.rect.left, `${node.id} clipped left`).toBeGreaterThanOrEqual(

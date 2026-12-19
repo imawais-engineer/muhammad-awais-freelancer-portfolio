@@ -42,9 +42,11 @@ export interface WorkflowSimulation {
 export const WORKFLOW_CANVAS = {
   width: 1160,
   height: 560,
-  nodeWidth: 154,
+  nodeWidth: 136,
   nodeHeight: 132,
 } as const;
+
+export const WORKFLOW_MIN_EDGE_GAP = 8;
 
 const slackReporting: WorkflowSimulation = {
   id: "slack-reporting",
@@ -83,15 +85,15 @@ const reelsOutliers: WorkflowSimulation = {
   summary: "Compare recent Reels with each account baseline and alert only on true outliers.",
   completion: "Outlier alerted and its Reel ID stored for deduplication.",
   nodes: [
-    { id: "schedule", label: "Run schedule", type: "trigger", detail: "Starts the monitoring cycle", result: "Cycle started", position: { x: 8, y: 80 } },
-    { id: "accounts", label: "Sheets account list", type: "action", detail: "Loads handles and categories", result: "Accounts loaded", position: { x: 150, y: 250 } },
+    { id: "schedule", label: "Run schedule", type: "trigger", detail: "Starts the monitoring cycle", result: "Cycle started", position: { x: 0, y: 80 } },
+    { id: "accounts", label: "Sheets account list", type: "action", detail: "Loads handles and categories", result: "Accounts loaded", position: { x: 146, y: 250 } },
     { id: "loop", label: "Loop + rate delay", type: "logic", detail: "Processes accounts safely", result: "Request released", position: { x: 292, y: 80 } },
-    { id: "social-api", label: "SocialCrawl API", type: "action", detail: "Gets the latest 12 Reels", result: "Reels fetched", position: { x: 434, y: 250 } },
-    { id: "outlier-code", label: "Median + outlier code", type: "logic", detail: "Calculates views ÷ median", result: "Score calculated", position: { x: 576, y: 80 } },
-    { id: "threshold", label: "IF score ≥ 3×", type: "logic", detail: "Routes outliers only", result: "Outlier confirmed", position: { x: 718, y: 250 } },
-    { id: "telegram", label: "Telegram alert", type: "output", detail: "Sends the outlier evidence", result: "Alert delivered", position: { x: 860, y: 70 } },
-    { id: "reel-log", label: "Durable Reel-ID log", type: "storage", detail: "Prevents repeat alerts", result: "Reel ID stored", position: { x: 1002, y: 220 } },
-    { id: "no-alert", label: "Complete quietly", type: "output", detail: "Closes non-outlier items", result: "No alert needed", position: { x: 860, y: 400 } },
+    { id: "social-api", label: "SocialCrawl API", type: "action", detail: "Gets the latest 12 Reels", result: "Reels fetched", position: { x: 438, y: 250 } },
+    { id: "outlier-code", label: "Median + outlier code", type: "logic", detail: "Calculates views ÷ median", result: "Score calculated", position: { x: 584, y: 80 } },
+    { id: "threshold", label: "IF score ≥ 3×", type: "logic", detail: "Routes outliers only", result: "Outlier confirmed", position: { x: 730, y: 250 } },
+    { id: "telegram", label: "Telegram alert", type: "output", detail: "Sends the outlier evidence", result: "Alert delivered", position: { x: 876, y: 70 } },
+    { id: "reel-log", label: "Durable Reel-ID log", type: "storage", detail: "Prevents repeat alerts", result: "Reel ID stored", position: { x: 1022, y: 220 } },
+    { id: "no-alert", label: "Complete quietly", type: "output", detail: "Closes non-outlier items", result: "No alert needed", position: { x: 876, y: 400 } },
   ],
   edges: [
     { id: "schedule-accounts", source: "schedule", target: "accounts" },

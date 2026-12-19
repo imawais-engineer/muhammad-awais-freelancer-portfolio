@@ -16,6 +16,7 @@ import {
 
 import {
   WORKFLOW_CANVAS,
+  WORKFLOW_MIN_EDGE_GAP,
   getTopologicalLevels,
   workflowSimulations,
   type WorkflowEdge,
@@ -85,7 +86,15 @@ function edgePath(source: WorkflowNode, target: WorkflowNode) {
   const startY = source.position.y + WORKFLOW_CANVAS.nodeHeight / 2;
   const endX = target.position.x;
   const endY = target.position.y + WORKFLOW_CANVAS.nodeHeight / 2;
-  const bend = Math.max(34, (endX - startX) * 0.46);
+  const horizontalGap = endX - startX;
+
+  if (horizontalGap < WORKFLOW_MIN_EDGE_GAP) {
+    throw new Error(
+      `Workflow edge ${source.id} → ${target.id} needs at least ${WORKFLOW_MIN_EDGE_GAP} horizontal units between cards.`,
+    );
+  }
+
+  const bend = horizontalGap * 0.46;
   return `M ${startX} ${startY} C ${startX + bend} ${startY}, ${endX - bend} ${endY}, ${endX} ${endY}`;
 }
 
@@ -203,7 +212,13 @@ function DesktopGraph({
           const active = state !== "idle";
 
           return (
-            <g key={edge.id} data-edge-id={edge.id} data-edge-state={state}>
+            <g
+              key={edge.id}
+              data-edge-id={edge.id}
+              data-edge-source={edge.source}
+              data-edge-target={edge.target}
+              data-edge-state={state}
+            >
               <path
                 d={edgePath(source, target)}
                 fill="none"
@@ -262,6 +277,12 @@ function MobileGraph({
   animate: boolean;
 }) {
   const levels = useMemo(() => getTopologicalLevels(nodes, edges), [nodes, edges]);
+  const nodeMap = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
+  const incomingByTarget = useMemo(() => {
+    const incoming = new Map(nodes.map((node) => [node.id, [] as WorkflowEdge[]]));
+    for (const edge of edges) incoming.get(edge.target)!.push(edge);
+    return incoming;
+  }, [edges, nodes]);
 
   return (
     <div
@@ -272,46 +293,58 @@ function MobileGraph({
         {levels.map((level, levelIndex) => (
           <div
             key={`mobile-level-${levelIndex}`}
-            className="relative"
+            className="space-y-2"
             data-mobile-level={levelIndex}
             data-level-node-ids={level.map((node) => node.id).join(",")}
           >
-            {levelIndex > 0 && (
-              <div className="mx-auto mb-2 h-4 w-px bg-slate-600" aria-hidden="true" />
-            )}
-            <div
-              className={`space-y-2 ${
-                level.length > 1 ? "rounded-lg border-l-2 border-slate-700 py-1 pl-3" : ""
-              }`}
-            >
-              {level.map((node) => {
-                const incomingLabels = edges
-                  .filter((edge) => edge.target === node.id && edge.label)
-                  .map((edge) => edge.label);
-                return (
-                  <div key={node.id} data-mobile-node-id={node.id} data-mobile-node-level={levelIndex}>
-                    {incomingLabels.length > 0 && (
-                      <div className="mb-1.5 flex flex-wrap gap-1.5" aria-label="Incoming branch">
-                        {incomingLabels.map((label, labelIndex) => (
-                          <span
-                            key={`${node.id}-${label}-${labelIndex}`}
-                            className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[0.56rem] font-bold tracking-wider text-amber-200"
+            {level.map((node) => {
+              const incomingEdges = incomingByTarget.get(node.id)!;
+              return (
+                <div
+                  key={node.id}
+                  data-mobile-node-id={node.id}
+                  data-mobile-node-level={levelIndex}
+                  data-incoming-sources={incomingEdges.map((edge) => edge.source).join(",")}
+                >
+                  {incomingEdges.length > 0 && (
+                    <div
+                      className="mb-1.5 space-y-1"
+                      aria-label={`Incoming relationships for ${node.label}`}
+                    >
+                      {incomingEdges.map((edge) => {
+                        const source = nodeMap.get(edge.source)!;
+                        return (
+                          <div
+                            key={edge.id}
+                            className="rounded border border-slate-700 bg-slate-900/80 px-2 py-1 font-mono text-[0.6rem] leading-snug text-slate-300"
+                            data-mobile-edge-id={edge.id}
+                            data-edge-source={edge.source}
+                            data-edge-target={edge.target}
                           >
-                            {label}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <WorkflowNodeCard
-                      node={node}
-                      state={nodeState(node.id)}
-                      compact
-                      animate={animate}
-                    />
-                  </div>
-                );
-              })}
-            </div>
+                            <span className="font-bold text-slate-400">From:</span>{" "}
+                            <span className="text-slate-100">{source.label}</span>
+                            {edge.label && (
+                              <>
+                                {" · "}
+                                <span className="font-bold tracking-wider text-amber-200">
+                                  {edge.label}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                  <WorkflowNodeCard
+                    node={node}
+                    state={nodeState(node.id)}
+                    compact
+                    animate={animate}
+                  />
+                </div>
+              );
+            })}
           </div>
         ))}
       </div>

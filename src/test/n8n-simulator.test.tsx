@@ -50,6 +50,24 @@ const mobileLevelOf = (nodeId: string) =>
       ?.getAttribute("data-mobile-node-level"),
   );
 
+const incomingSourcesOf = (nodeId: string) =>
+  (container
+    .querySelector(`[data-testid="workflow-mobile-graph"] [data-mobile-node-id="${nodeId}"]`)
+    ?.getAttribute("data-incoming-sources") ?? "")
+    .split(",")
+    .filter(Boolean);
+
+const incomingRelationshipsOf = (nodeId: string) =>
+  [...
+    container.querySelectorAll<HTMLElement>(
+      `[data-testid="workflow-mobile-graph"] [data-mobile-node-id="${nodeId}"] [data-mobile-edge-id]`,
+    ),
+  ].map((relationship) => ({
+    source: relationship.dataset.edgeSource,
+    target: relationship.dataset.edgeTarget,
+    text: relationship.textContent?.replace(/\s+/g, " ").trim(),
+  }));
+
 describe("N8nSimulator", () => {
   afterEach(() => {
     act(() => {
@@ -153,6 +171,34 @@ describe("N8nSimulator", () => {
     expect(mobileLevelOf("sales-alert")).toBeLessThan(mobileLevelOf("crm-assign"));
     expect(mobileLevelOf("crm-assign")).toBeLessThan(mobileLevelOf("persist"));
     expect(mobileLevelOf("sales-alert")).toBe(mobileLevelOf("nurture"));
+  });
+
+  it("renders only actual incoming mobile relationships", () => {
+    renderSimulator();
+
+    click(byLabel("Show workflow 2: Instagram Reels outlier detection"));
+    expect(incomingSourcesOf("reel-log")).toEqual(["telegram"]);
+    expect(incomingRelationshipsOf("reel-log")).toEqual([
+      { source: "telegram", target: "reel-log", text: "From: Telegram alert · STORE" },
+    ]);
+
+    click(byLabel("Show workflow 3: AI customer-support triage"));
+    expect(incomingSourcesOf("merge")).toEqual(["gmail", "web-form"]);
+    expect(incomingRelationshipsOf("merge")).toEqual([
+      { source: "gmail", target: "merge", text: "From: Gmail trigger · EMAIL" },
+      { source: "web-form", target: "merge", text: "From: Web form trigger · FORM" },
+    ]);
+
+    click(byLabel("Show workflow 4: AI lead qualification and CRM routing"));
+    expect(incomingSourcesOf("crm-assign")).toEqual(["sales-alert"]);
+    expect(incomingRelationshipsOf("crm-assign")).toEqual([
+      { source: "sales-alert", target: "crm-assign", text: "From: Sales alert · ASSIGN" },
+    ]);
+    expect(incomingSourcesOf("persist")).toEqual(["crm-assign", "nurture"]);
+    expect(incomingRelationshipsOf("persist")).toEqual([
+      { source: "crm-assign", target: "persist", text: "From: CRM assignment · ALL" },
+      { source: "nurture", target: "persist", text: "From: Nurture + status · ALL" },
+    ]);
   });
 
   it("completes reduced-motion runs immediately without timers or animation", () => {

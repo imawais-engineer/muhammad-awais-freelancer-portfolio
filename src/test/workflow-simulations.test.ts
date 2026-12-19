@@ -1,5 +1,6 @@
 import {
   WORKFLOW_CANVAS,
+  WORKFLOW_MIN_EDGE_GAP,
   getTopologicalLevels,
   workflowSimulations,
 } from "@/data/workflowSimulations";
@@ -100,12 +101,12 @@ describe("workflow simulation graphs", () => {
     }
   });
 
-  it.each(workflowSimulations)("moves every $id desktop edge left-to-right", (workflow) => {
+  it.each(workflowSimulations)("gives every $id desktop edge a visible left-to-right gap", (workflow) => {
     const nodeById = new Map(workflow.nodes.map((node) => [node.id, node]));
     for (const edge of workflow.edges) {
-      expect(nodeById.get(edge.target)!.position.x, edge.id).toBeGreaterThan(
-        nodeById.get(edge.source)!.position.x,
-      );
+      const sourceRight = nodeById.get(edge.source)!.position.x + WORKFLOW_CANVAS.nodeWidth;
+      const targetLeft = nodeById.get(edge.target)!.position.x;
+      expect(targetLeft, edge.id).toBeGreaterThanOrEqual(sourceRight + WORKFLOW_MIN_EDGE_GAP);
     }
   });
 
