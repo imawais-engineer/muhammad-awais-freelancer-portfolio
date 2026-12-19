@@ -50,8 +50,7 @@ const Contact = () => (
         </h1>
         <p className="text-lg text-muted-foreground">
           Hire a freelance AI Automation Engineer to automate your business processes with n8n
-          workflow automation, AI agents and CRM integrations. I'm one message away —{" "}
-          {site.location.toLowerCase()}.
+          workflow automation, AI agents and CRM integrations. I'm based in {site.location}.
         </p>
         <p className="text-muted-foreground">
           Not sure what fits yet? Review the{" "}

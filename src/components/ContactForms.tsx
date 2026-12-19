@@ -48,7 +48,7 @@ const Sent = forwardRef<HTMLDivElement, { onReset: () => void }>(({ onReset }, r
     </div>
     <h3 className="mt-4 text-lg font-semibold">Message received</h3>
     <p className="mt-2 text-base text-muted-foreground">
-      It's in my queue — I usually reply within one business day.
+      It's in my queue — I usually reply within four hours.
     </p>
     <Button variant="secondary" className="mt-5" onClick={onReset}>
       Send another
@@ -79,7 +79,7 @@ const BasicForm = ({ onSent }: { onSent: () => void }) => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+      <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
           <FormField
             control={form.control}
@@ -88,7 +88,7 @@ const BasicForm = ({ onSent }: { onSent: () => void }) => {
               <FormItem>
                 <FormLabel>Full name *</FormLabel>
                 <FormControl>
-                  <Input placeholder="Jane Doe" autoComplete="name" {...field} />
+                  <Input required placeholder="Jane Doe" autoComplete="name" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -101,7 +101,7 @@ const BasicForm = ({ onSent }: { onSent: () => void }) => {
               <FormItem>
                 <FormLabel>Email *</FormLabel>
                 <FormControl>
-                  <Input type="email" placeholder="jane@company.com" autoComplete="email" {...field} />
+                  <Input required type="email" placeholder="jane@company.com" autoComplete="email" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -128,7 +128,7 @@ const BasicForm = ({ onSent }: { onSent: () => void }) => {
             <FormItem>
               <FormLabel>Message *</FormLabel>
               <FormControl>
-                <Textarea rows={6} placeholder="What would you like to automate?" {...field} />
+                <Textarea required rows={6} placeholder="What would you like to automate?" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -183,7 +183,7 @@ const AdvancedForm = ({ onSent }: { onSent: () => void }) => {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+      <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
           <FormField
             control={form.control}
@@ -192,7 +192,7 @@ const AdvancedForm = ({ onSent }: { onSent: () => void }) => {
               <FormItem>
                 <FormLabel>Full name *</FormLabel>
                 <FormControl>
-                  <Input placeholder="Jane Doe" autoComplete="name" {...field} />
+                  <Input required placeholder="Jane Doe" autoComplete="name" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -205,7 +205,7 @@ const AdvancedForm = ({ onSent }: { onSent: () => void }) => {
               <FormItem>
                 <FormLabel>Email *</FormLabel>
                 <FormControl>
-                  <Input type="email" placeholder="jane@company.com" autoComplete="email" {...field} />
+                  <Input required type="email" placeholder="jane@company.com" autoComplete="email" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -235,6 +235,7 @@ const AdvancedForm = ({ onSent }: { onSent: () => void }) => {
               <FormLabel>The manual process *</FormLabel>
               <FormControl>
                 <Textarea
+                  required
                   rows={6}
                   placeholder="Describe it the way you'd explain it to a new hire — every step, who does it, and where it breaks."
                   {...field}

@@ -8,20 +8,25 @@ const removedSlugs = [
   "autonomous-cicd-code-reviewer",
   "hierarchical-support-swarm",
   "brand-governed-content-critic",
+  "human-in-the-loop-proposal-agent",
+  "local-mcp-bi-analyst",
+  "autonomous-code-reviewer",
+  "omni-channel-support-swarm",
 ];
 
-describe("removed agentic projects", () => {
+describe("removed project routes", () => {
   it("are absent from the catalog", () => {
     for (const slug of removedSlugs) {
       expect(getProject(slug), slug).toBeUndefined();
-      expect(projects.some((p) => p.slug === slug), slug).toBe(false);
+      expect(projects.some((project) => project.slug === slug), slug).toBe(false);
     }
   });
 
-  it("have permanent redirects to /projects in vercel.json", () => {
-    const { redirects } = JSON.parse(readFileSync("vercel.json", "utf8"));
+  it("have permanent Vercel redirects to /projects", () => {
+    const { redirects, rewrites } = JSON.parse(readFileSync("vercel.json", "utf8"));
     for (const slug of removedSlugs) {
       expect(redirects).toContainEqual({ source: `/projects/${slug}`, destination: "/projects", permanent: true });
     }
+    expect(rewrites).toBeUndefined();
   });
 });

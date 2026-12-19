@@ -52,8 +52,8 @@ const Projects = () => {
           <p className="text-lg leading-relaxed text-muted-foreground">
             Real n8n case studies and workflow examples: lead qualification, CRM pipelines, AI agents, and
             reporting systems built with n8n, Make.com, and Python. Every build documents the architecture,
-            the tools, and the measured results — so you can see exactly how each automation works before
-            we build yours.
+            the tools, and either documented client outcomes or clearly labelled intended benefits — so you can
+            see exactly how each automation works before we build yours.
           </p>
           <p className="text-base leading-relaxed text-muted-foreground">
             Popular builds:{" "}

@@ -6,7 +6,7 @@
     <atom:link href="https://imawais.engineer/feed.xml" rel="self" type="application/rss+xml" />
     <description>Documented n8n, Make.com and AI automation case studies by Muhammad Awais, AI Automation Engineer.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 13 Oct 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 00:00:00 GMT</lastBuildDate>
     <item>
       <title>Automated Business KPI Analysis &amp; Growth Insights</title>
       <link>https://imawais.engineer/projects/automated-business-kpi-analysis-growth-insights</link>
@@ -14,7 +14,7 @@
       <pubDate>Tue, 13 Oct 2026 00:00:00 GMT</pubDate>
       <category>Reporting</category>
       <description>Automated n8n reporting system that syncs business metrics to Google Sheets, flags revenue anomalies with AI and sends executive summaries on schedule.</description>
-      <enclosure url="https://imawais.engineer/og/projects/automated-business-kpi-analysis-growth-insights.jpg" type="image/jpeg" length="254355" />
+      <enclosure url="https://imawais.engineer/og/projects/automated-business-kpi-analysis-growth-insights.jpg" type="image/jpeg" length="212913" />
     </item>
     <item>
       <title>Recreate Instagram Reels on Demand with Gemini &amp; MiniMax</title>
@@ -22,8 +22,8 @@
       <guid isPermaLink="true">https://imawais.engineer/projects/instagram-reel-recreation-gemini-minimax</guid>
       <pubDate>Sat, 03 Oct 2026 00:00:00 GMT</pubDate>
       <category>Content</category>
-      <description>Production n8n workflow that downloads Instagram Reels, extracts prompts with Gemini 2.0 Flash and generates fresh AI videos with MiniMax on Replicate.</description>
-      <enclosure url="https://imawais.engineer/og/projects/instagram-reel-recreation-gemini-minimax.jpg" type="image/jpeg" length="191479" />
+      <description>Portfolio n8n workflow that downloads Reels, extracts video prompts with Gemini 2.0 Flash, and generates an AI variation with MiniMax on Replicate.</description>
+      <enclosure url="https://imawais.engineer/og/projects/instagram-reel-recreation-gemini-minimax.jpg" type="image/jpeg" length="163109" />
     </item>
     <item>
       <title>Voice AI Appointment Booking with ElevenLabs &amp; Cal.com</title>
@@ -31,8 +31,8 @@
       <guid isPermaLink="true">https://imawais.engineer/projects/voice-ai-appointment-booking-elevenlabs-calcom</guid>
       <pubDate>Thu, 20 Aug 2026 00:00:00 GMT</pubDate>
       <category>AI Agents</category>
-      <description>Production voice AI appointment agent: ElevenLabs calls an n8n webhook to check live Cal.com calendar slots and books verified meetings over the phone.</description>
-      <enclosure url="https://imawais.engineer/og/projects/voice-ai-appointment-booking-elevenlabs-calcom.jpg" type="image/jpeg" length="209224" />
+      <description>Portfolio voice booking workflow where ElevenLabs calls n8n to check live Cal.com availability, create a booking, and confirm the result during the call.</description>
+      <enclosure url="https://imawais.engineer/og/projects/voice-ai-appointment-booking-elevenlabs-calcom.jpg" type="image/jpeg" length="171863" />
     </item>
     <item>
       <title>AI Lead Meeting Scheduling with Zoho CRM, Google Calendar &amp; Gemini</title>
@@ -41,7 +41,7 @@
       <pubDate>Thu, 20 Aug 2026 00:00:00 GMT</pubDate>
       <category>Lead &amp; CRM</category>
       <description>Automated n8n scheduling system turning Zoho CRM leads into confirmed calendar bookings with timezone intelligence, Zoom links and Gemini invite copy.</description>
-      <enclosure url="https://imawais.engineer/og/projects/ai-lead-meeting-scheduling-zoho-gemini.jpg" type="image/jpeg" length="218474" />
+      <enclosure url="https://imawais.engineer/og/projects/ai-lead-meeting-scheduling-zoho-gemini.jpg" type="image/jpeg" length="181409" />
     </item>
     <item>
       <title>Dynamic HubSpot Lead Routing with GPT-4 &amp; Airtable</title>
@@ -50,7 +50,7 @@
       <pubDate>Thu, 20 Aug 2026 00:00:00 GMT</pubDate>
       <category>Lead &amp; CRM</category>
       <description>n8n AI lead qualification system that scores incoming HubSpot contacts using GPT-4, matches team availability in Airtable and assigns reps in real time.</description>
-      <enclosure url="https://imawais.engineer/og/projects/hubspot-lead-routing-gpt4-airtable.jpg" type="image/jpeg" length="240239" />
+      <enclosure url="https://imawais.engineer/og/projects/hubspot-lead-routing-gpt4-airtable.jpg" type="image/jpeg" length="192252" />
     </item>
     <item>
       <title>Automated LinkedIn Job Search Automation with OpenAI &amp; Telegram Alerts</title>
@@ -58,8 +58,8 @@
       <guid isPermaLink="true">https://imawais.engineer/projects/linkedin-job-search-automation-openai-telegram</guid>
       <pubDate>Tue, 18 Aug 2026 00:00:00 GMT</pubDate>
       <category>AI Agents</category>
-      <description>n8n automation that scrapes LinkedIn openings daily, matches candidate profiles using OpenAI, drafts custom proposals and dispatches alerts to Telegram.</description>
-      <enclosure url="https://imawais.engineer/og/projects/linkedin-job-search-automation-openai-telegram.jpg" type="image/jpeg" length="222633" />
+      <description>n8n portfolio workflow that checks LinkedIn jobs, matches them to a resume, drafts tailored cover letters, and sends daily Telegram alerts.</description>
+      <enclosure url="https://imawais.engineer/og/projects/linkedin-job-search-automation-openai-telegram.jpg" type="image/jpeg" length="187551" />
     </item>
     <item>
       <title>Instagram Reels Outlier Detection &amp; Telegram Reporting</title>
@@ -68,7 +68,7 @@
       <pubDate>Fri, 14 Aug 2026 00:00:00 GMT</pubDate>
       <category>Scraping</category>
       <description>n8n social analytics system monitoring 50+ competitor accounts, scoring video views against account medians and sending viral outlier alerts to Telegram.</description>
-      <enclosure url="https://imawais.engineer/og/projects/instagram-reels-outlier-telegram-n8n.jpg" type="image/jpeg" length="202047" />
+      <enclosure url="https://imawais.engineer/og/projects/instagram-reels-outlier-telegram-n8n.jpg" type="image/jpeg" length="164642" />
     </item>
     <item>
       <title>AI Lead Qualification for Real Estate Buyer Inquiries</title>
@@ -77,7 +77,7 @@
       <pubDate>Tue, 30 Jun 2026 00:00:00 GMT</pubDate>
       <category>Lead &amp; CRM</category>
       <description>AI lead scoring system that enriches buyer inquiries with AI, scores buying intent from 0–100, routes hot leads to agents and logs records to Airtable.</description>
-      <enclosure url="https://imawais.engineer/og/projects/ai-lead-qualification-real-estate.jpg" type="image/jpeg" length="191941" />
+      <enclosure url="https://imawais.engineer/og/projects/ai-lead-qualification-real-estate.jpg" type="image/jpeg" length="154075" />
     </item>
     <item>
       <title>End-to-End Client Intake &amp; Onboarding Automation</title>
@@ -85,8 +85,8 @@
       <guid isPermaLink="true">https://imawais.engineer/projects/client-intake-onboarding-automation</guid>
       <pubDate>Sun, 28 Jun 2026 00:00:00 GMT</pubDate>
       <category>Lead &amp; CRM</category>
-      <description>End-to-end client onboarding automation chaining intake forms, calendar booking, invoice generation and Notion workspace provisioning seamlessly.</description>
-      <enclosure url="https://imawais.engineer/og/projects/client-intake-onboarding-automation.jpg" type="image/jpeg" length="264236" />
+      <description>Client onboarding automation that connects intake, calendar booking, Stripe payment tracking, and Notion checklist provisioning through n8n.</description>
+      <enclosure url="https://imawais.engineer/og/projects/client-intake-onboarding-automation.jpg" type="image/jpeg" length="208482" />
     </item>
     <item>
       <title>Automated Slack Reporting Pipeline with Apify and n8n</title>
@@ -95,7 +95,7 @@
       <pubDate>Fri, 26 Jun 2026 00:00:00 GMT</pubDate>
       <category>Reporting</category>
       <description>Client build: Apify scrapes industry feeds daily, then n8n and Make.com post actionable Slack summaries to the team, saving 10+ hours a week.</description>
-      <enclosure url="https://imawais.engineer/og/projects/slack-reporting-pipeline-apify-n8n.jpg" type="image/jpeg" length="270427" />
+      <enclosure url="https://imawais.engineer/og/projects/slack-reporting-pipeline-apify-n8n.jpg" type="image/jpeg" length="217321" />
     </item>
     <item>
       <title>Automated Offer Letter &amp; Response Tracking System</title>
@@ -103,8 +103,8 @@
       <guid isPermaLink="true">https://imawais.engineer/projects/automated-offer-letter-response-tracking</guid>
       <pubDate>Wed, 24 Jun 2026 00:00:00 GMT</pubDate>
       <category>Content</category>
-      <description>n8n HR document workflow that compiles PDF offer letters from Google Docs, tracks one-click recipient replies and syncs status updates to Google Sheets.</description>
-      <enclosure url="https://imawais.engineer/og/projects/automated-offer-letter-response-tracking.jpg" type="image/jpeg" length="205431" />
+      <description>n8n HR workflow that builds PDF offer letters from Google Docs, captures one-click accept or decline responses, and updates status in Google Sheets.</description>
+      <enclosure url="https://imawais.engineer/og/projects/automated-offer-letter-response-tracking.jpg" type="image/jpeg" length="173301" />
     </item>
     <item>
       <title>AI-Powered Review Management System</title>
@@ -113,7 +113,7 @@
       <pubDate>Wed, 24 Jun 2026 00:00:00 GMT</pubDate>
       <category>AI Agents</category>
       <description>n8n reputation management workflow that captures Google Maps reviews, alerts operations on low ratings and auto-generates contextual reply drafts.</description>
-      <enclosure url="https://imawais.engineer/og/projects/ai-review-management-system.jpg" type="image/jpeg" length="228474" />
+      <enclosure url="https://imawais.engineer/og/projects/ai-review-management-system.jpg" type="image/jpeg" length="183917" />
     </item>
     <item>
       <title>Smart WhatsApp AI Assistant with a Google Docs Knowledge Base</title>
@@ -121,8 +121,8 @@
       <guid isPermaLink="true">https://imawais.engineer/projects/whatsapp-ai-assistant-google-docs</guid>
       <pubDate>Wed, 24 Jun 2026 00:00:00 GMT</pubDate>
       <category>AI Agents</category>
-      <description>24/7 WhatsApp AI customer agent built with n8n that grounds conversations in live Google Docs, maintains per-contact memory and escalates complex queries.</description>
-      <enclosure url="https://imawais.engineer/og/projects/whatsapp-ai-assistant-google-docs.jpg" type="image/jpeg" length="251242" />
+      <description>WhatsApp AI assistant built with n8n that uses a live Google Doc and per-contact memory, then directs unresolved queries to customer support.</description>
+      <enclosure url="https://imawais.engineer/og/projects/whatsapp-ai-assistant-google-docs.jpg" type="image/jpeg" length="200786" />
     </item>
     <item>
       <title>Advanced Multi-Query RAG System with Supabase &amp; OpenAI</title>
@@ -131,7 +131,7 @@
       <pubDate>Tue, 23 Jun 2026 00:00:00 GMT</pubDate>
       <category>AI Agents</category>
       <description>n8n RAG agent on Supabase pgvector and OpenAI: splits questions into 1-5 sub-queries, keeps chunks above 0.4 similarity and answers only from your docs.</description>
-      <enclosure url="https://imawais.engineer/og/projects/multi-query-rag-supabase-openai.jpg" type="image/jpeg" length="229291" />
+      <enclosure url="https://imawais.engineer/og/projects/multi-query-rag-supabase-openai.jpg" type="image/jpeg" length="181776" />
     </item>
     <item>
       <title>AI Customer Support Triage System</title>
@@ -140,7 +140,7 @@
       <pubDate>Tue, 23 Jun 2026 00:00:00 GMT</pubDate>
       <category>Support</category>
       <description>Multi-channel support triage system that classifies incoming customer tickets with LLMs by urgency and sentiment, notifies Slack and drafts responses.</description>
-      <enclosure url="https://imawais.engineer/og/projects/ai-customer-support-triage.jpg" type="image/jpeg" length="322914" />
+      <enclosure url="https://imawais.engineer/og/projects/ai-customer-support-triage.jpg" type="image/jpeg" length="253483" />
     </item>
     <item>
       <title>AI-Powered Email Labeling Agent for Inbox Management</title>
@@ -149,7 +149,7 @@
       <pubDate>Tue, 16 Jun 2026 00:00:00 GMT</pubDate>
       <category>AI Agents</category>
       <description>Gmail AI agent built with n8n that reads incoming client inquiries, classifies urgency and applies smart labels automatically to keep the inbox organized.</description>
-      <enclosure url="https://imawais.engineer/og/projects/ai-email-labeling-agent-gmail.jpg" type="image/jpeg" length="209800" />
+      <enclosure url="https://imawais.engineer/og/projects/ai-email-labeling-agent-gmail.jpg" type="image/jpeg" length="168183" />
     </item>
     <item>
       <title>AI-Powered YouTube Publishing Automation</title>
@@ -157,8 +157,8 @@
       <guid isPermaLink="true">https://imawais.engineer/projects/youtube-publishing-automation</guid>
       <pubDate>Sun, 14 Jun 2026 00:00:00 GMT</pubDate>
       <category>Content</category>
-      <description>Automated content pipeline that ingests raw video files from Google Drive, generates optimized YouTube titles and tags with AI and schedules publishing.</description>
-      <enclosure url="https://imawais.engineer/og/projects/youtube-publishing-automation.jpg" type="image/jpeg" length="284225" />
+      <description>n8n workflow that reads pending videos in batches, downloads files from Drive, generates YouTube metadata with AI, uploads, and updates status.</description>
+      <enclosure url="https://imawais.engineer/og/projects/youtube-publishing-automation.jpg" type="image/jpeg" length="224599" />
     </item>
     <item>
       <title>Automated Lead Reply &amp; Follow-Up System</title>
@@ -166,8 +166,8 @@
       <guid isPermaLink="true">https://imawais.engineer/projects/lead-reply-sync-gohighlevel-clickup</guid>
       <pubDate>Mon, 08 Jun 2026 00:00:00 GMT</pubDate>
       <category>Lead &amp; CRM</category>
-      <description>Two-way CRM integration linking GoHighLevel and ClickUp: auto-assigns sales follow-ups, syncs reply sentiment and eliminates lead response delays.</description>
-      <enclosure url="https://imawais.engineer/og/projects/lead-reply-sync-gohighlevel-clickup.jpg" type="image/jpeg" length="216226" />
+      <description>n8n lead workflow checks a Google Sheet reply flag, updates GoHighLevel status and tags, creates ClickUp tasks, then marks each row processed.</description>
+      <enclosure url="https://imawais.engineer/og/projects/lead-reply-sync-gohighlevel-clickup.jpg" type="image/jpeg" length="172907" />
     </item>
     <item>
       <title>Real Estate Lead Generation &amp; Property Monitoring</title>
@@ -176,7 +176,7 @@
       <pubDate>Sat, 06 Jun 2026 00:00:00 GMT</pubDate>
       <category>Scraping</category>
       <description>Make.com &amp; BrowserAct web automation tracking real estate listings against custom criteria with instant multi-channel push to Telegram and CRM systems.</description>
-      <enclosure url="https://imawais.engineer/og/projects/real-estate-lead-generation-browseract-make.jpg" type="image/jpeg" length="264672" />
+      <enclosure url="https://imawais.engineer/og/projects/real-estate-lead-generation-browseract-make.jpg" type="image/jpeg" length="213294" />
     </item>
   </channel>
 </rss>

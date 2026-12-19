@@ -1,5 +1,5 @@
 import aaronAvatar from "@/assets/aaron-auf-der-maur.jpg.asset.json";
-import { projects } from "@/data/projects";
+import { clientProjects, demoProjects, projects } from "@/data/projects";
 import { identity } from "@/data/identity";
 
 export const site = {
@@ -7,9 +7,9 @@ export const site = {
   title: "AI Automation Engineer & n8n Expert",
   shortTitle: "AI Automation Engineer & n8n Expert",
   tagline:
-    "Helping agencies, SaaS teams, and small businesses cut 20+ hours of manual work a week with smart automations.",
+    "Building reliable n8n workflows, AI integrations, and connected business systems for agencies, SaaS teams, and small businesses.",
   positioning:
-    "As an AI Automation Engineer and n8n Expert, I help agencies, SaaS teams, and small businesses cut 20+ hours of manual work a week. I specialise in n8n workflow automation, AI integrations, and custom APIs — turning manual processes into clean, reliable systems that save time, reduce errors, and keep your tools connected.",
+    "As an AI Automation Engineer and n8n Expert, I build n8n workflow automation, AI integrations, and custom API connections for agencies, SaaS teams, and small businesses. The documented systems on this site show how those workflows reduce manual steps, handle errors, and keep business tools connected.",
   location: "Pakistan — working remotely with clients worldwide",
   email: identity.email,
   website: "https://imawais.engineer",
@@ -18,9 +18,9 @@ export const site = {
 
 export const proofStats = [
   { value: "5.0 / 5.0", label: "Upwork rating" },
-  { value: String(projects.length), label: "Portfolio projects documented" },
-  { value: "20+ hrs", label: "Saved per client, per week" },
-  { value: "100%", label: "Job success & repeat clients" },
+  { value: String(projects.length), label: "Documented systems" },
+  { value: String(clientProjects.length), label: "Client engagements" },
+  { value: String(demoProjects.length), label: "Portfolio builds" },
 ];
 
 export const services = [
@@ -192,8 +192,8 @@ export const about = {
     "I'm an AI Automation Engineer and n8n Expert with hands-on experience building production-grade workflows for agencies, SaaS teams, and small businesses.",
   paragraphs: [
     "I design and implement end-to-end automations using n8n, Make, Zapier, and Python — connecting CRMs, Google Workspace, AI APIs (OpenAI, Claude, Gemini), and communication tools like Slack, Telegram, and WhatsApp. My work ranges from lead capture and qualification pipelines to AI-powered assistants and automated reporting systems.",
-    "Over the past few years I've helped businesses across industries — from real estate and construction to SaaS and content marketing — save thousands of hours, eliminate human error, and unlock new revenue streams. I don't just build workflows, I build systems that integrate with your existing stack and grow with your business.",
-    "I'm based in Pakistan and work with clients remotely and globally. My clients trust me for speed, structure, and reliability — backed by a 100% success rate on Upwork and a growing list of repeat clients.",
+    "My documented work spans real estate, SaaS, agency operations, support, reporting, and content workflows. I build systems that integrate with existing tools, keep decisions visible, and reduce repetitive handoffs.",
+    "I'm based in Pakistan and work with clients remotely and globally. My public record includes a 5.0/5.0 Upwork rating, repeat and referral work, and the client engagements documented on this site.",
   ],
   whoIHelp:
     "Small businesses, agencies, SaaS teams, creators, and operations teams who are tired of moving data between spreadsheets, manually following up with leads, updating CRMs, or handling repetitive email and form tasks.",
@@ -407,7 +407,7 @@ export const deliverables = [
   },
   {
     title: "Case-study breakdowns",
-    detail: "Every project on this site is documented end to end — problem, architecture, logic and measured results.",
+    detail: "Every project documents the problem, architecture, and logic, with client outcomes or clearly labelled intended benefits.",
   },
   {
     title: "Live demo on request",

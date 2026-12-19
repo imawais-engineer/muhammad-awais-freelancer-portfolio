@@ -34,8 +34,25 @@ export const projectPublished: Record<string, string> = {
   "ai-lead-meeting-scheduling-zoho-gemini": "2026-08-20",
   "voice-ai-appointment-booking-elevenlabs-calcom": "2026-08-20",
   "instagram-reel-recreation-gemini-minimax": "2026-10-03",
+  "automated-business-kpi-analysis-growth-insights": "2026-10-13",
 };
-export const PROJECT_MODIFIED = "2026-10-13";
+export const PROJECT_MODIFIED = "2026-12-19";
+
+/** Content audit dates are fixed values, never build timestamps. */
+export const routeModified: Record<string, string> = {
+  "/": "2026-12-19",
+  "/projects": "2026-12-19",
+  "/services": "2026-12-19",
+  "/services/agentic-systems": "2026-12-19",
+  "/services/mcp-engineering": "2026-12-19",
+  "/services/full-stack-ai-apps": "2026-12-19",
+  "/services/hybrid-automation": "2026-12-19",
+  "/services/n8n-workflow-automation": "2026-12-19",
+  "/services/lead-qualification-crm-automation": "2026-12-19",
+  "/about": "2026-12-19",
+  "/contact": "2026-12-19",
+  "/media-kit": "2026-12-19",
+};
 
 /** Titles kept under 60 characters where the default pattern ran long. */
 const titleOverrides: Record<string, string> = {
@@ -155,7 +172,7 @@ const staticRoutes: Record<string, RouteMeta> = {
   "/contact": {
     title: "Hire an n8n & AI Automation Engineer | Muhammad Awais",
     description:
-      "Hire an n8n and AI automation engineer. Share your workflow and get a scoped proposal and fixed quote within 24 hours. Engagement options, timelines, FAQ.",
+      "Hire an n8n and AI automation engineer. Share your workflow for an initial response, a practical scope, and clear next steps. Engagement options and FAQ.",
     ogImage: "/og/contact.jpg",
     ogImageAlt: "Start an automation project with Muhammad Awais",
   },
@@ -179,6 +196,10 @@ const staticRoutes: Record<string, RouteMeta> = {
 const projectRoutes: Record<string, RouteMeta> = Object.fromEntries(
   projects.map((p) => {
     const seo = projectSeo[p.slug];
+    const publishedDate = projectPublished[p.slug];
+    if (!publishedDate) {
+      throw new Error(`Missing explicit publication date for project: ${p.slug}`);
+    }
     return [
       `/projects/${p.slug}`,
       {
@@ -187,7 +208,7 @@ const projectRoutes: Record<string, RouteMeta> = Object.fromEntries(
         ogImage: `/og/projects/${p.slug}.jpg`,
         ogImageAlt: `${p.platform} workflow canvas for the ${p.name} automation — ${p.headlineResult}`,
         article: {
-          publishedTime: `${projectPublished[p.slug] ?? PROJECT_MODIFIED}T00:00:00Z`,
+          publishedTime: `${publishedDate}T00:00:00Z`,
           modifiedTime: `${PROJECT_MODIFIED}T00:00:00Z`,
           section: p.category,
           tags: [seo?.topic ?? p.category, ...p.tools],

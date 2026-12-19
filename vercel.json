@@ -33,6 +33,26 @@
       "permanent": true
     },
     {
+      "source": "/projects/human-in-the-loop-proposal-agent",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/local-mcp-bi-analyst",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/autonomous-code-reviewer",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/omni-channel-support-swarm",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
       "source": "/(.*)",
       "has": [
         {
@@ -42,12 +62,6 @@
       ],
       "destination": "https://imawais.engineer/$1",
       "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/((?!__l5e|assets|.*\\..*).*)",
-      "destination": "/index.html"
     }
   ],
   "headers": [

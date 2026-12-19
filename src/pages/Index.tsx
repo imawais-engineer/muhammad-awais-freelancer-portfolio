@@ -177,7 +177,7 @@ const Index = () => {
               </h1>
               <p className="mt-3 max-w-[38ch] text-base leading-relaxed text-muted-foreground sm:max-w-2xl md:text-lg">
                 I'm Muhammad Awais, a freelance n8n workflow automation engineer and AI integration specialist. I help agencies, SaaS teams
-                and growing businesses eliminate 20+ hours of manual work per week with production-ready AI workflows, CRM pipelines, and custom automation.
+                and growing businesses replace repetitive work with documented n8n workflows, AI integrations, CRM pipelines, and custom automation.
               </p>
 
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -203,7 +203,7 @@ const Index = () => {
               </div>
             </div>
 
-            <div className="profile-card order-first mx-auto w-full max-w-[10.5rem] p-3 sm:max-w-[12.5rem] md:order-none md:mx-0 md:max-w-[13.75rem] lg:max-w-[16.25rem] lg:p-4">
+            <div className="profile-card mx-auto w-full max-w-[10.5rem] p-3 sm:max-w-[12.5rem] md:order-none md:mx-0 md:max-w-[13.75rem] lg:max-w-[16.25rem] lg:p-4">
               <div className="avatar-ring mx-auto aspect-square w-full">
               <img
                 src="/profile.webp"

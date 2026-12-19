@@ -82,6 +82,7 @@ const staticGraphs: Record<string, Graph> = {
   "/contact": graph([
     webPage("/contact", "ContactPage", { mainEntity: businessRef }),
     crumbs("/contact", [["Home", "/"], ["Contact", "/contact"]]),
+    businessNode,
     faqPageJsonLd(contactFaqs),
   ]),
   "/projects": graph([

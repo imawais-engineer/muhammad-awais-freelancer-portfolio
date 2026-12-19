@@ -89,6 +89,14 @@ export const businessNode: Node = {
   address: { "@type": "PostalAddress", addressCountry: identity.country.code },
   areaServed: "Worldwide",
   knowsAbout: [...identity.knowsAbout],
+  contactPoint: {
+    "@type": "ContactPoint",
+    email: identity.email,
+    url: abs("/contact"),
+    contactType: "sales",
+    areaServed: "Worldwide",
+    availableLanguage: "English",
+  },
   hasOfferCatalog: offerCatalog,
   sameAs,
 };

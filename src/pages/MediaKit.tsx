@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -17,7 +16,6 @@ import {
   Users,
   Workflow,
   X,
-  Youtube,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -60,12 +58,9 @@ const work = [
     name: "MASoft & MASoft AI",
     desc: "Technology, AI, and education platform with a separate AI sub-platform.",
     stack: ["HTML", "CSS", "JavaScript"],
-    status: "Live",
+    status: "Archived",
     image: masoftImage,
-    links: [
-      { label: "MASoft", url: "https://masoft.online/" },
-      { label: "MASoft AI", url: "https://ai.masoft.online/" },
-    ],
+    links: [],
   },
   {
     name: "AI Social Media Automation System",
@@ -100,9 +95,9 @@ const work = [
     name: "Data Science Learning Platform",
     desc: "Learning and resource platform for data science, currently in development.",
     stack: ["HTML", "CSS", "JavaScript", "Python (planned)"],
-    status: "In Development",
+    status: "In development",
     image: dataScienceLearningImage,
-    links: [{ label: "learndatascience.tech", url: "https://learndatascience.tech/" }],
+    links: [],
   },
 ];
 
@@ -131,9 +126,8 @@ const partnerships = [
 
 const channels = [
   { icon: Globe, label: "Website", value: "imawais.engineer", url: "https://imawais.engineer/" },
-  { icon: Linkedin, label: "LinkedIn", value: "se-muhammad-awais", url: "https://linkedin.com/in/se-muhammad-awais/" },
-  { icon: Github, label: "GitHub", value: "Think-Gleam", url: "https://github.com/Think-Gleam" },
-  { icon: Youtube, label: "YouTube", value: "@imengineerawais", url: "https://youtube.com/@imengineerawais" },
+  { icon: Linkedin, label: "LinkedIn", value: "imawais-engineer", url: site.links.linkedin },
+  { icon: Github, label: "GitHub", value: "imawais-engineer", url: site.links.github },
   { icon: Globe, label: "X", value: "@alpha_awais", url: "https://x.com/alpha_awais" },
   { icon: Instagram, label: "Instagram", value: "se_muhammad_awais", url: "https://instagram.com/se_muhammad_awais" },
 ];
@@ -228,12 +222,12 @@ const MediaKit = () => {
             </p>
             <div className="flex flex-wrap gap-3">
               <Button variant="hero" asChild>
-                <Link to="/#contact">
+                <Link to="/contact">
                   Work With Me <ArrowRight />
                 </Link>
               </Button>
               <Button variant="shell" asChild>
-                <Link to="/#projects">View Portfolio</Link>
+                <Link to="/projects">View Portfolio</Link>
               </Button>
             </div>
             <div className="flex flex-wrap gap-2 pt-2">
@@ -364,13 +358,15 @@ const MediaKit = () => {
                     </span>
                   ))}
                 </div>
-                <div className="mt-4 flex flex-wrap gap-4 pt-1">
-                  {project.links.map((link) => (
-                    <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="system-link">
-                      {link.label} <ArrowUpRight className="size-4" />
-                    </a>
-                  ))}
-                </div>
+                {project.links.length > 0 ? (
+                  <div className="mt-4 flex flex-wrap gap-4 pt-1">
+                    {project.links.map((link) => (
+                      <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="system-link">
+                        {link.label} <ArrowUpRight className="size-4" />
+                      </a>
+                    ))}
+                  </div>
+                ) : null}
               </motion.article>
             ))}
           </div>
@@ -569,17 +565,17 @@ const MediaKit = () => {
             </p>
             <div className="flex flex-wrap gap-3">
               <Button variant="hero" asChild>
-                <Link to="/#contact">
+                <Link to="/contact">
                   Contact Me <ArrowRight />
                 </Link>
               </Button>
               <Button variant="shell" asChild>
-                <a href="https://linkedin.com/in/se-muhammad-awais/" target="_blank" rel="noreferrer">
+                <a href={site.links.linkedin} target="_blank" rel="noreferrer">
                   View LinkedIn <ArrowUpRight />
                 </a>
               </Button>
               <Button variant="shell" asChild>
-                <Link to="/#projects">View Portfolio</Link>
+                <Link to="/projects">View Portfolio</Link>
               </Button>
             </div>
             <p className="pt-2 text-base text-muted-foreground">

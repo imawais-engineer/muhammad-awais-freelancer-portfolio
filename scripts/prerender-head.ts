@@ -10,39 +10,20 @@
  * leftover for Cloudflare-style hosts and is ignored by Vercel; it is harmless.
  * The in-app <Seo> tags still cover crawlers that run JavaScript.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
 
 import { OG_HEIGHT, OG_WIDTH, routeMeta } from "../src/data/routeMeta";
 import { routeHeadJs } from "../src/lib/routeHead";
 import { SITE_URL } from "../src/lib/seo";
 import { getPageJsonLd } from "../src/data/structuredData";
-import { projects } from "../src/data/projects";
-import { projectSeo } from "../src/data/projectSeo";
+import { fallbackHtml } from "./static-fallback";
 
 /**
- * Head copy comes from route modules, not from strings in this file:
- * - src/data/routeMeta.ts — title, description, robots, Open Graph image, article dates
- * - src/data/structuredData.ts — per-route JSON-LD via getPageJsonLd
- * - src/data/projectSeo.ts — optional case-study h1 (projectSeo[slug].h1)
- * - src/data/projects.ts — case-study h1 fallback (project.name) when no h1 field exists yet
- * - src/data/seoPages.ts — optional pageH1 map, used when that module is present
- * - src/lib/seo.ts — canonical origin
- * Canonical path is the route key itself (apex, no trailing slash).
+ * Head copy comes from routeMeta and structuredData. Body fallbacks come from
+ * scripts/static-fallback.ts and use the same trusted project and service data
+ * as the React pages.
  */
-const seoPagesFile = join(process.cwd(), "src/data/seoPages.ts");
-const pageH1: Record<string, string> = seoPagesFile && existsSync(seoPagesFile)
-  ? ((await import(pathToFileURL(seoPagesFile).href)) as { pageH1?: Record<string, string> }).pageH1 ?? {}
-  : {};
-
-const h1For = (path: string) => {
-  if (pageH1[path]) return pageH1[path];
-  const slug = path.startsWith("/projects/") ? path.slice("/projects/".length) : "";
-  if (!slug) return undefined;
-  const seo = projectSeo[slug] as { h1?: string } | undefined;
-  return seo?.h1 || projects.find((p) => p.slug === slug)?.name;
-};
 
 /** Workflow screenshot URL per project, read from the asset pointers imported by projectImages.ts. */
 const projectImageUrl = (() => {
@@ -65,11 +46,9 @@ const built = readFileSync(join(DIST, "index.html"), "utf8");
 
 /**
  * Vercel serves `<route>.html` for `/<route>` (cleanUrls). Each route is also
- * written to `<route>/index.html` for hosts that use directory indexes. The head script rewrites title, canonical, description, robots and
- * og:url from the route map, and noindexes unknown paths. It is the first
- * script, inlined and loaded from /route-head.js, because a previous publish
- * omitted the inline copy. A root 404.html is not emitted so unknown paths fall back to the SPA shell,
- * which noindexes them.
+ * written to `<route>/index.html` for hosts that use directory indexes. The
+ * external head script normalizes known route variants and noindexes unknown
+ * paths without requiring an inline script under the production CSP.
  */
 const headRoutes = Object.fromEntries(
   Object.entries(routeMeta).map(([path, m]) => [
@@ -83,7 +62,7 @@ const headRoutes = Object.fromEntries(
 );
 const routeHeadSource = routeHeadJs(headRoutes, SITE_URL);
 writeFileSync(join(DIST, "route-head.js"), routeHeadSource);
-const routeHeadTags = `<script id="route-head">\n${routeHeadSource}</script>\n    <script src="/route-head.js"></script>`;
+const routeHeadTags = `<script src="/route-head.js"></script>`;
 const withRouteHead = (html: string) =>
   html
     .replace(/<script id="route-head">[\s\S]*?<\/script>\s*/gi, "")
@@ -154,14 +133,12 @@ for (const [path, m] of Object.entries(routeMeta)) {
     html = html.replace(PROFILE_PRELOAD, "");
   }
 
-  // Static body fallback: this route's own <h1> and summary for non-JS crawlers.
-  const h1 = h1For(path);
-  if (h1) {
-    html = html.replace(
-      /(<div id="root">\s*<!--[^>]*-->\s*)<h1>[\s\S]*?<\/h1>\s*<p>[\s\S]*?<\/p>/,
-      `$1<h1>${esc(h1)}</h1>\n      <p>${esc(m.description)}</p>`,
-    );
-  }
+  // Semantic route-specific fallback for non-JS crawlers. React createRoot
+  // replaces this content normally when the application loads.
+  html = html.replace(
+    /<div id="root">[\s\S]*?<\/div>/,
+    `<div id="root">${fallbackHtml(path)}</div>`,
+  );
   html = withRouteHead(html);
   const file = path === "/" ? join(DIST, "index.html") : join(DIST, `${path.slice(1)}.html`);
   mkdirSync(dirname(file), { recursive: true });
@@ -174,8 +151,17 @@ for (const [path, m] of Object.entries(routeMeta)) {
   count++;
 }
 
+
+const notFoundHtml = `<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page not found | Muhammad Awais</title><meta name="robots" content="noindex, follow">
+<meta name="description" content="This page does not exist. Browse AI automation projects, services, or contact Muhammad Awais.">
+<style>body{margin:0;background:#0b1220;color:#f1f5f9;font-family:system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:12vh 24px}p{color:#cbd5e1;line-height:1.7}a{color:#38bdf8;margin-right:18px}code{color:#4ade80}</style></head>
+<body><main><p><code>404</code></p><h1>Not Found</h1><p>The page you requested does not exist. Continue with a documented automation project, review available services, or start a conversation.</p><nav aria-label="Recovery links"><a href="/projects">Projects</a><a href="/services">Services</a><a href="/contact">Contact</a></nav></main></body></html>`;
+writeFileSync(join(DIST, "404.html"), notFoundHtml);
+
 // Exact clean URL → that route's HTML, and a slash URL → the sitemap URL.
-// 200 keeps the browser URL. No catch-all, so unknown paths still use the SPA shell.
+// 200 keeps the browser URL. No catch-all is emitted, so unknown paths remain 404s.
 const redirectLines = Object.keys(routeMeta)
   .filter((path) => path !== "/")
   .flatMap((path) => [`${path}/ ${path} 301`, `${path} ${path}.html 200`]);

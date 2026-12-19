@@ -20,7 +20,7 @@ export const identity = {
     fiverr: "https://www.fiverr.com/mawais_pk",
     linkedin: "https://linkedin.com/in/imawais-engineer",
     github: "https://github.com/imawais-engineer",
-    contra: "https://contra.com/imawais_eningeer",
+    contra: "https://contra.com/imawais_engineer/work",
     // TODO(Awais): add your n8n creator profile URL (https://n8n.io/creators/<handle>) once approved.
   },
   knowsAbout: [
